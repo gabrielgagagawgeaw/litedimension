@@ -15,6 +15,7 @@ Mais novo em cima. Formato: o que foi feito, o que quebrou, como foi arrumado, o
 - **Atenção:** essa lista ainda não é assinada (`TrustAll`). Ela vem por HTTPS do GitHub, então quem conseguir entrar na conta do projeto consegue mandar atualização pra todo mundo. Assinar antes da ISO pública, e deixar a conta com verificação em duas etapas.
 - Testado depois de sair: o sistema instalado achou 2 pacotes novos na lista do GitHub, atualizou pela janela e guardou a versão de antes.
 - Testado também com os comandos de VM que vão pro dono do projeto (BIOS, disco vazio), sem KVM.
+- Faltou do combinado: firewall ligado de fábrica e os joguinhos durante o download.
 - Não testado: AUR, PC de verdade, NVIDIA, Wi-Fi, Bluetooth, dois monitores, pendrive. Os efeitos com desfoque só rodaram sem placa de vídeo, devagar.
 
 **ISO 0.3, Lite Hello instalando de verdade**

@@ -1,5 +1,6 @@
 # O que ainda vai entrar
 
+- **Primeiro da fila:** firewall ligado de fábrica e os três joguinhos durante o download da Litestore. Estavam combinados e ficaram de fora da 0.4.
 - Catálogo de desktops, shells e temas de login no Lite Hello, no "Trocar desktop" e na Litestore, com foto, tamanho, memória e aviso de NVIDIA. Instalador de terceiro sempre com versão conferida e cópia Btrfs antes.
 - As outras 38 customizações, por atualização.
 - LunarFix (navegador com base no Firefox), Litepad, Litecut, Litetask, Lite Convert, Litecalc e Liteweather como opcionais.
