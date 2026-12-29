@@ -13,7 +13,7 @@ cp -a "$R"/{pacotes,arte} "$O/fonte/"; cp -a "$R/apps" "$O/fonte/"; chown -R mon
 sed -i "s/^pkgrel=.*/pkgrel=$(date +%s)/" "$O/fonte/pacotes/litedimension/PKGBUILD"
 echo "==> pacotes"
 # -d: as dependências são da ISO, não precisam estar instaladas aqui
-( cd "$O/fonte/pacotes/litedimension" && sudo -u monta env HOME=/home/monta PATH="$PATH" CARGO_TARGET_DIR="$O/cache-rust" CARGO_HOME="$O/cache-rust/cargo" https_proxy="${https_proxy:-}" CARGO_HTTP_CAINFO="${CARGO_HTTP_CAINFO:-}" PKGDEST="$O/novos" makepkg -df --noconfirm --skipinteg )
+( cd "$O/fonte/pacotes/litedimension" && sudo -u monta env HOME=/home/monta PATH="$PATH" CARGO_TARGET_DIR="$O/cache-rust" CARGO_HOME="$O/cache-rust/cargo" ${https_proxy:+https_proxy="$https_proxy"} ${CARGO_HTTP_CAINFO:+CARGO_HTTP_CAINFO="$CARGO_HTTP_CAINFO"} PKGDEST="$O/novos" makepkg -df --noconfirm --skipinteg )
 rm -f "$O"/repo/*; mv "$O"/novos/*.pkg.tar.zst "$O/repo/"; repo-add -q "$O/repo/lite-local.db.tar.gz" "$O"/repo/*.pkg.tar.zst
 ls -la "$O/repo"; [ -n "${LITE_SO_PACOTES:-}" ] && exit 0
 echo "==> ISO"
