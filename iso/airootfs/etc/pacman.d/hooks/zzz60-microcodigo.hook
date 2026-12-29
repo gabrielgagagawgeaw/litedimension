@@ -1,0 +1,11 @@
+# Só na montagem da ISO: ela esvazia o /boot, e o instalador precisa destes dois arquivos (correções do processador)
+[Trigger]
+Operation = Install
+Type = Package
+Target = amd-ucode
+Target = intel-ucode
+
+[Action]
+Description = Guardando o microcódigo pro instalador...
+When = PostTransaction
+Exec = /bin/sh -c 'mkdir -p /usr/share/lite-instala && cp /boot/*-ucode.img /usr/share/lite-instala/'

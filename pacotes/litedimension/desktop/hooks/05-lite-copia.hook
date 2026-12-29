@@ -1,0 +1,12 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Guardando uma versão do sistema pra dar pra voltar...
+When = PreTransaction
+Exec = /usr/bin/lite-copia auto
+NeedsTargets

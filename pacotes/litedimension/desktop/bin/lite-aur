@@ -1,0 +1,12 @@
+#!/bin/bash
+# lite-aur PACOTE: baixa a receita do AUR, mostra pra ti, monta e instala. A Litestore só chama isto depois do aviso de 3 cliques.
+set -u; p=${1:-}; [[ $p =~ ^[a-zA-Z0-9@_+][a-zA-Z0-9@._+-]*$ ]] || { echo "uso: lite-aur PACOTE"; exit 2; }
+fim() { echo; read -rp "Enter pra fechar. " _; exit "${1:-0}"; }
+echo "AUR: $p"; echo "Ninguém confere os pacotes daqui. Só segue se tu confia em quem fez."; echo
+for x in git makepkg fakeroot gcc; do command -v $x >/dev/null || { echo "Falta o básico pra montar pacotes. Instalando (pede a tua senha):"; sudo pacman -S --needed base-devel git || fim 1; break; }; done
+d=$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/lite-aur-XXXX") || fim 1; trap 'rm -rf "$d"' EXIT
+base=$(curl -sf "https://aur.archlinux.org/rpc/v5/info/$p" | sed -n 's/.*"PackageBase":"\([^"]*\)".*/\1/p'); [ -n "$base" ] || { echo "Não achei esse pacote."; fim 1; }
+git clone -q --depth 1 "https://aur.archlinux.org/$base.git" "$d/r" || { echo "Não baixou."; fim 1; }; cd "$d/r" || fim 1
+read -rp "Quer ver a receita antes? [S/n] " r; [[ ${r,,} = n* ]] || less PKGBUILD ./*.install 2>/dev/null
+read -rp "Montar e instalar $p? [s/N] " r; [[ ${r,,} = s* ]] || { echo "Tá bom, não mexi em nada."; fim 0; }
+if makepkg -si --needed; then echo; echo "Pronto, $p tá no menu."; fim 0; else echo; echo "Não montou. Às vezes falta outro pacote que também é do AUR: instala ele primeiro."; fim 1; fi

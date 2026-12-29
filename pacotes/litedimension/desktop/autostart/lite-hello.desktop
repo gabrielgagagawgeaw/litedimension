@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Boas-vindas da Lite Dimension
+Exec=/bin/sh -c 'test -d /run/archiso || test -e "$HOME/.config/litedimension/ola" || { sleep 3; exec lite hello; }'
+NoDisplay=true
+OnlyShowIn=XFCE;

@@ -49,3 +49,8 @@ lite-desktop
 onboard
 orca
 espeak-ng
+
+# instalador
+python
+squashfs-tools
+gparted

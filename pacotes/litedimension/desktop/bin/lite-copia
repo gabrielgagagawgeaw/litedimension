@@ -1,0 +1,57 @@
+#!/bin/bash
+# lite-copia: guarda versões do sistema (Btrfs) pra dar pra voltar atrás. Os arquivos da pasta pessoal ficam de fora.
+#   lite-copia lista            mostra as versões guardadas
+#   lite-copia cria "motivo"    guarda uma de agora
+#   lite-copia volta N          volta pra versão N (precisa reiniciar). A de hoje fica guardada também
+#   lite-copia fica             ligou numa versão guardada pelo menu do boot? Fica com ela
+#   lite-copia apaga N          apaga a versão N
+set -euo pipefail
+C=/.copias; GUARDA=8
+aqui() { findmnt -no FSROOT /; }
+tem() { [ "$(findmnt -no FSTYPE /)" = btrfs ] && [ "$(findmnt -no FSTYPE $C 2>/dev/null)" = btrfs ]; }
+erro() { echo "$*" >&2; exit 1; }
+root() { [ "$(id -u)" = 0 ] || erro "precisa de sudo: sudo lite-copia $*"; }
+le() { sed -n "s/^$2=//p" "$C/$1/info" 2>/dev/null; }
+todas() { find $C -mindepth 1 -maxdepth 1 -type d -regex '.*/[0-9]+' -printf '%f\n' 2>/dev/null | sort -rn; }
+proxima() { local u; u=$(todas | head -1); echo $((${u:-0} + 1)); }
+# escreve o menu "Versões guardadas" do boot. O GRUB lê este arquivo na hora, então não precisa refazer o menu todo
+menu() {
+  local id n k i u ini; id=$(findmnt -no UUID /)
+  { echo "# feito pelo lite-copia"
+    for n in $(todas); do local s=$C/$n/sistema; [ -d "$s" ] || continue
+      for k in "$s"/boot/vmlinuz-*; do [ -f "$k" ] || continue; i=$(basename "$k"); ini=
+        for u in amd-ucode.img intel-ucode.img "initramfs-${i#vmlinuz-}.img"; do [ -f "$s/boot/$u" ] && ini="$ini /@copias/$n/sistema/boot/$u"; done
+        echo "menuentry '$(date -d "@$(le "$n" quando)" '+%d/%m %H:%M'), $(le "$n" motivo | tr -d "'\\\\")' {"
+        echo "  insmod btrfs; insmod zstd; search --no-floppy --fs-uuid --set=root $id"
+        echo "  linux /@copias/$n/sistema/boot/$i root=UUID=$id rootflags=subvol=@copias/$n/sistema rw quiet loglevel=3"
+        echo "  initrd$ini"; echo "}"
+      done; done; } > $C/grub.cfg.novo; mv $C/grub.cfg.novo $C/grub.cfg
+}
+cria() { # motivo tipo
+  local n; n=$(proxima); mkdir "$C/$n"; btrfs subvolume snapshot / "$C/$n/sistema" >/dev/null
+  printf 'quando=%s\ntipo=%s\nmotivo=%s\n' "$(date +%s)" "$2" "$(printf %s "$1" | tr '\n' ' ' | cut -c1-80)" > "$C/$n/info"; echo "$n"
+}
+apaga() { [ -d "$C/$1" ] || erro "não tem a versão $1"; [ "$(aqui)" != "/@copias/$1/sistema" ] || erro "essa é a que está ligada agora"
+  # systemd cria subvolumes dentro do sistema (machines, portables): saem primeiro
+  if [ -d "$C/$1/sistema" ]; then btrfs subvolume delete --recursive "$C/$1/sistema" >/dev/null 2>&1 || btrfs subvolume delete "$C/$1/sistema" >/dev/null; fi; rm -rf "${C:?}/$1"; }
+limpa() { local n i=0; for n in $(todas); do [ "$(le "$n" tipo)" = auto ] || continue; i=$((i + 1)); if [ $i -gt $GUARDA ] && [ "$(aqui)" != "/@copias/$n/sistema" ]; then apaga "$n"; fi; done; }
+# põe o conteúdo de $1 (caminho a partir do topo do disco) como o sistema principal
+troca() {
+  local t n; t=$(mktemp -d); mount -o subvolid=5 "$(findmnt -no SOURCE / | sed 's/\[.*//')" "$t"; trap 'umount "$t"; rmdir "$t"' RETURN
+  btrfs subvolume snapshot "$t$1" "$t/@nova" >/dev/null; n=$(proxima); mkdir "$C/$n"
+  mv "$t/@" "$t/@copias/$n/sistema"; mv "$t/@nova" "$t/@"
+  printf 'quando=%s\ntipo=volta\nmotivo=%s\n' "$(date +%s)" "$2" > "$C/$n/info"
+}
+case ${1:-lista} in
+  lista) tem || erro "este sistema não está em Btrfs: não dá pra guardar versões"; a=$(aqui); for n in $(todas); do m=; [ "$a" = "/@copias/$n/sistema" ] && m="  <- ligada agora"; printf '%4s  %s  %s%s\n' "$n" "$(date -d "@$(le "$n" quando)" '+%d/%m/%Y %H:%M')" "$(le "$n" motivo)" "$m"; done ;;
+  json) tem || { echo '{"tem":false}'; exit 0; }; a=$(aqui); printf '{"tem":true,"aqui":"%s","copias":[' "$a"; v=; for n in $(todas); do printf '%s{"n":%s,"quando":%s,"tipo":"%s","motivo":"%s"}' "$v" "$n" "$(le "$n" quando)" "$(le "$n" tipo)" "$(le "$n" motivo | sed 's/[\\"]/\\&/g')"; v=,; done; echo ']}' ;;
+  cria) root "$@"; tem || erro "este sistema não está em Btrfs: não dá pra guardar versões"; n=$(cria "${2:-Guardada por ti}" "${3:-manual}"); menu; echo "guardei a versão $n" ;;
+  auto) # chamado pelo pacman antes de mexer em pacotes. Nunca atrapalha a instalação: se não der, só avisa
+    [ -d /run/archiso ] && exit 0; tem || exit 0; [ "$(id -u)" = 0 ] || exit 0; q=$(cat 2>/dev/null | wc -l); u=$(todas | head -1)
+    [ -n "$u" ] && [ "$(le "$u" tipo)" = auto ] && [ $(($(date +%s) - $(le "$u" quando))) -lt 300 ] && exit 0
+    { cria "Antes de mexer em $q $([ "$q" = 1 ] && echo pacote || echo pacotes)" auto >/dev/null && limpa && menu; } || echo "aviso: não consegui guardar uma versão antes" ;;
+  volta) root "$@"; tem || erro "este sistema não está em Btrfs"; n=${2:?diz o número da versão}; [ -d "$C/$n/sistema" ] || erro "não tem a versão $n"; troca "/@copias/$n/sistema" "Antes de voltar pra versão $n"; menu; echo "Pronto. Reinicia pra entrar na versão $n." ;;
+  fica) root "$@"; a=$(aqui); [[ $a = /@copias/*/sistema ]] || erro "tu já está no sistema principal"; troca "$a" "A que estava dando problema"; menu; echo "Pronto. Reinicia pra terminar." ;;
+  apaga) root "$@"; apaga "${2:?diz o número da versão}"; menu; echo "apaguei a versão $2" ;;
+  *) sed -n '2,7s/^# //p' "$0" ;;
+esac

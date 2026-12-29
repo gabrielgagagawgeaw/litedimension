@@ -1,13 +1,13 @@
 # Pacotes da Lite Dimension. Montar com: ferramentas/montar.sh
 pkgbase=litedimension
 pkgname=(lite-base lite-desktop)
-pkgver=0.2.0
+pkgver=0.3.0
 pkgrel=1
 arch=(x86_64)
 url="https://github.com/gabrielgagagawgeaw/litedimension"
 license=(custom)
 options=(!debug !lto)
-makedepends=(rust gtk3)
+makedepends=(rust gtk3 grub)
 _r="$startdir/../.."
 _p="$startdir"
 
@@ -41,7 +41,7 @@ package_lite-desktop() {
   pkgdesc="Mesas da Lite Dimension em cima do XFCE: HyprXFCE e Classic XFCE"
   depends=(lite-base gtk3 xfce4-session xfwm4 xfce4-settings xfdesktop xfce4-panel xfce4-terminal xfce4-notifyd
     xfce4-pulseaudio-plugin xfce4-whiskermenu-plugin xfce4-power-manager xfce4-screenshooter xfce4-taskmanager pavucontrol
-    thunar thunar-volman thunar-archive-plugin tumbler gvfs gvfs-mtp xarchiver mousepad ristretto light-locker libnotify
+    flatpak fakeroot curl thunar thunar-volman thunar-archive-plugin tumbler gvfs gvfs-mtp xarchiver mousepad ristretto light-locker libnotify
     network-manager-applet nm-connection-editor polkit-gnome xdg-user-dirs xdg-utils xdg-desktop-portal-gtk
     adwaita-icon-theme gnome-themes-extra librsvg picom mesa-utils
     noto-fonts noto-fonts-emoji inter-font ttf-nunito ttf-atkinson-hyperlegible)
@@ -60,6 +60,11 @@ package_lite-desktop() {
   install -Dm644 -t "$s/litedimension/picom" "$t"/picom/*.conf
   install -Dm644 -t "$s/X11/xorg.conf.d" "$t"/xorg/*.conf
   install -Dm644 "$t/lightdm/lightdm-gtk-greeter.conf" "$s/lightdm/lightdm-gtk-greeter.conf.d/50-lite.conf"
+  install -Dm644 "$t/lightdm/50-lite.conf" "$s/lightdm/lightdm.conf.d/50-lite.conf"
+  install -Dm755 -t "$pkgdir/usr/lib/litedimension" "$t"/lib/lite-pacotes
+  install -Dm644 -t "$s/polkit-1/actions" "$t"/polkit/*.policy
+  install -Dm644 -t "$s/libalpm/hooks" "$t"/hooks/*.hook
+  install -Dm755 -t "$pkgdir/etc/grub.d" "$t"/grub/41_lite_copias
   install -Dm644 "$h/skel/bashrc" "$s/litedimension/bashrc"
   install -Dm644 "$t/logo.txt" "$s/litedimension/logo.txt"
   install -Dm644 -t "$s/litedimension/fix" "$_r"/arte/fix/*.png
@@ -67,6 +72,8 @@ package_lite-desktop() {
   install -Dm644 -t "$s/fonts/litedimension" "$_r"/arte/fontes/*.ttf
   install -Dm644 -t "$s/licenses/lite-desktop" "$_r"/arte/fontes/*LICENSE.txt
   install -Dm644 "$_r/arte/logo/litedimension.svg" "$s/icons/hicolor/scalable/apps/litedimension.svg"
+  install -Dm644 -t "$s/grub/themes/lite" "$_r"/arte/grub/*
+  for x in 16 18 22; do grub-mkfont -n "Geist Mono" -s $x -r 0x20-0x17f,0x2013-0x2026 -o "$s/grub/themes/lite/geist-$x.pf2" "$_r/arte/fontes/GeistMono-Regular.ttf"; done
   sh "$_r/arte/icones/monta.sh" "$s/icons"
   "$srcdir/lite" tema-em "$s"
 }

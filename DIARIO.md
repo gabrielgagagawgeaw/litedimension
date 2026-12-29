@@ -3,6 +3,17 @@
 Mais novo em cima. Formato: o que foi feito, o que quebrou, como foi arrumado, o que falta.
 
 ## 29 de dezembro de 2026
+**ISO 0.3, Lite Hello instalando de verdade**
+- A janela (`apps/lite/src/hello.rs`) só junta as escolhas. Quem mexe no disco é o `lite-instala` (Python), que só existe na ISO e confere tudo de novo por conta própria.
+- Testado em VM, do começo ao fim: UEFI com disco vazio pela janela; BIOS do lado de um "Nobara" de mentira, em espaço livre. O arquivo que estava no outro sistema continuou lá.
+- Testado: `lite-copia volta 1` e reiniciar. O arquivo criado depois sumiu, como tem que ser, e a versão de antes ficou guardada.
+- Instalado gasta 1,7 GB de disco e 555 MB de memória parado (VM sem placa de vídeo).
+- Quebrou: no BIOS o instalador parava na partição. Se parar no meio agora, ele apaga a partição que criou e devolve o espaço livre.
+- Quebrou: remover o que é só da ISO refazia a imagem de boot à toa e levava minutos. Agora ela é feita uma vez, no fim.
+- Se a internet falha, instala do mesmo jeito e avisa que os apps ficaram pra depois (aconteceu no teste e funcionou).
+- Decidi sozinho, dá pra mudar: mínimo de 15 GB; conta root travada; se tem Windows do lado, o relógio usa a hora local; leitor de tela e teclado na tela só ficam no sistema instalado se estavam ligados na ISO.
+- Não testado: PC de verdade, NVIDIA, Windows do lado, pendrive, `.iso` ligada de uma partição.
+
 **ISO 0.2, o visual da demo (mesa HyprXFCE)**
 - Um programa só, em Rust com GTK 3 (`apps/lite`), faz barra, menu, painel rápido, avisos, bandeja, wallpaper, widgets e Aparência. Ele ocupa o lugar do painel, do fundo, do ícone de rede e dos avisos do XFCE, que somados gastavam mais.
 - A Aparência escreve o tema dos programas, da borda das janelas e dos efeitos, e o sistema troca na hora.

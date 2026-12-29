@@ -39,7 +39,7 @@ window.nada, .nada {{ background:transparent; }}
 .lite separator {{ background:{line}; min-height:1px; min-width:1px; }}
 .barra {{ background-color:{card}; border:1px solid {line}; border-radius:{rb}px; padding:0 7px; }}
 .barra button {{ min-height:32px; }} .barra button.area {{ min-width:12px; color:{dim}; }} .barra button.area label {{ color:{dim}; }} .barra button.area.aqui {{ border-color:{ink}; }} .barra button.area.aqui label, .barra button.area.tem label {{ color:{ink}; }}
-.lite button.app {{ padding:0 1px; }} .lite.barra button.app {{ padding:0 6px; }} .barra button.app.min {{ opacity:.55; }} .barra button.app.foco {{ background-color:{off}; }} .barra .logo {{ padding:0 12px; }} .barra .logo label {{ font-weight:600; }}
+.lite button.app {{ padding:0; border-width:0; }} .lite.barra button.app {{ padding:0 6px; }} .barra button.app.min {{ opacity:.55; }} .barra button.app.foco {{ background-color:{off}; }} .barra .logo {{ padding:0 12px; }} .barra .logo label {{ font-weight:600; }}
 .caixa {{ background-color:{winb}; border:1px solid {line}; border-radius:{rj}px; padding:14px; }} .caixa.viva {{ border-color:{acc}; }}
 .card {{ background-color:{wcard}; border:1px solid {line}; border-radius:{rc}px; padding:14px 18px 16px; }} .card.limpa {{ background:none; border-color:transparent; }} .card.arrasta {{ border:2px dashed {acc}; }}
 .hora, .hora * {{ font-family:"{hora}"; font-weight:900; font-size:{fh}pt; color:{acc}; }}
@@ -50,6 +50,9 @@ window.nada, .nada {{ background:transparent; }}
 .lite button.fechar {{ min-height:26px; min-width:12px; padding:0 7px; }}
 .lite button.papel {{ padding:4px; border:2px solid transparent; min-height:0; }} .lite button.papel.on, .lite button.papel.on:hover {{ background:none; border-color:{acc}; }} .lite button.papel.on *, .lite button.papel.on:hover * {{ color:{ink}; }}
 .lite button.cor {{ min-width:32px; min-height:32px; padding:0; border:1px solid {line}; border-radius:8px; }} .lite button.cor.on {{ box-shadow:0 0 0 2px {win},0 0 0 4px {ink}; }}
+.letra {{ background:{ink}; color:{bg}; border-radius:{r2}px; font-weight:600; font-size:{ft}pt; }} .lite .letra {{ color:{bg}; }}
+.azul {{ background-color:{bg}; border:1px solid {line}; border-radius:{r2}px; padding:8px 10px; }} .lite checkbutton {{ padding:2px; }} .lite check {{ min-width:18px; min-height:18px; border:1px solid {dim}; background:{bg}; color:{acct}; margin-right:8px; border-radius:4px; box-shadow:none; }} .lite check:checked {{ background:{acc}; border-color:{acc}; color:{acct}; }}
+.lite textview, .lite textview text {{ background:{bg}; color:{ink}; }} .lite textview {{ padding:8px; border-radius:{r2}px; }} .lite progressbar:not(.med) trough {{ min-height:4px; background:{off}; border:none; border-radius:2px; }} .lite progressbar:not(.med) progress {{ min-height:4px; background:{acc}; border:none; border-radius:2px; }} .lite spinner {{ color:{ink}; }}
 .abas {{ border-bottom:1px solid {line}; padding:8px 12px; }} .abas button label {{ color:{dim}; }} .abas button.on label {{ color:{acct}; }}
 .lite menu, .lite.menu {{ background:{win}; border:1px solid {dim}; border-radius:0; padding:6px; }} .lite menuitem {{ min-height:34px; padding:0 13px; border-radius:{r2}px; }} .lite menuitem:hover {{ background:{off}; }}
 "#, fonte = v.fonte, fp = f - 2, ft = f + 3, fh = 58, rb = if composto { r3 } else { 0.0 }, rj = if composto { r3 } else { 0.0 }, rc = r)

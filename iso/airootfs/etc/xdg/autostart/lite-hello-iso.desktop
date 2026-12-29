@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar a Lite Dimension
+Exec=/bin/sh -c 'sleep 3; exec lite hello'
+NoDisplay=true
+OnlyShowIn=XFCE;

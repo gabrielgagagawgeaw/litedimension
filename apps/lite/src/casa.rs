@@ -18,6 +18,8 @@ pub fn comeca() {
     V.with(|v| *v.borrow_mut() = Visual::le());
     if let Some(s) = gtk::gdk::Screen::default() { CSS.with(|c| gtk::StyleContext::add_provider_for_screen(&s, c, gtk::STYLE_PROVIDER_PRIORITY_USER)); s.connect_composited_changed(|_| pinta()); } pinta();
 }
+/// outra janela mudou o visual: lê de novo
+pub fn rele() { let n = Visual::le(); if n != v() { V.with(|v| *v.borrow_mut() = n); pinta() } }
 pub fn pinta() { let comp = gtk::gdk::Screen::default().is_some_and(|s| s.is_composited()); let c = tema::css_lite(&v(), comp); CSS.with(|p| if let Err(e) = p.load_from_data(c.as_bytes()) { eprintln!("css: {e}") }) }
 /// muda o visual: grava, pinta a mesa na hora e o resto do sistema um tiquinho depois
 pub fn muda(f: impl FnOnce(&mut Visual)) { let a = v(); V.with(|v| f(&mut v.borrow_mut())); let n = v(); if a == n { return } n.grava(); aplica(&a, &n) }

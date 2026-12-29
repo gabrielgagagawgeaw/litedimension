@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lite Hello
+Comment=Boas-vindas, atalhos e, na ISO, o instalador
+Exec=lite hello
+Icon=lite-fix
+Categories=System;
+Keywords=instalar;instalador;boas-vindas;ajuda;atalhos;
+StartupWMClass=io.github.litedimension.Hello

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Entrada "Versões guardadas" no menu do boot. A lista mesmo fica em /.copias/grub.cfg, escrita pelo lite-copia
+[ "$(findmnt -no FSTYPE /.copias 2>/dev/null)" = btrfs ] || exit 0
+id=$(findmnt -no UUID /)
+cat <<F
+submenu 'Versões guardadas (voltar atrás)' --class litedimension {
+  insmod btrfs
+  insmod zstd
+  search --no-floppy --fs-uuid --set=root $id
+  if [ -f /@copias/grub.cfg ]; then
+    source /@copias/grub.cfg
+  else
+    menuentry 'Nenhuma versão guardada ainda' { true; }
+  fi
+}
+F

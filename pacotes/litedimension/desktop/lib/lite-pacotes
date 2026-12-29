@@ -1,0 +1,25 @@
+#!/bin/bash
+# lite-pacotes: o que a Litestore e as Atualizações fazem como administrador. Chamado pelo pkexec, que pede a senha.
+#   instala P...   remove P...   atualiza   volta N   fica   cria "motivo"   apaga N
+set -uo pipefail; export LANG=C.UTF-8 PATH=/usr/bin; umask 022
+PM=(pacman --noconfirm --noprogressbar --color never)
+# sem estes o PC não liga ou a mesa some: a loja nunca tira
+FICA=' base linux linux-lts linux-firmware mkinitcpio systemd glibc bash sudo polkit pacman grub btrfs-progs networkmanager lightdm lightdm-gtk-greeter xorg-server xfwm4 xfce4-session gtk3 mesa pipewire wireplumber lite-base lite-desktop flatpak '
+nome() { [[ $1 =~ ^[a-zA-Z0-9@_+][a-zA-Z0-9@._+-]*$ ]] || { echo "! nome de pacote inválido: $1"; exit 2; }; }
+espera() { local i=0; while [ -e /var/lib/pacman/db.lck ]; do
+    # trava velha, de quando faltou luz: ninguém está usando o pacman
+    if ! pgrep -x pacman >/dev/null && [ $i -gt 3 ]; then rm -f /var/lib/pacman/db.lck; break; fi
+    [ $i -gt 120 ] && { echo "! outro programa está instalando agora"; exit 3; }; [ $i = 0 ] && echo "esperando o outro programa terminar"; sleep 1; i=$((i + 1)); done; }
+c=${1:-}; shift || true
+case $c in
+  instala) [ $# -gt 0 ] || exit 2; for p in "$@"; do nome "$p"; done; espera
+    "${PM[@]}" -S --needed "$@" && exit 0
+    # a lista de pacotes daqui está velha: atualiza tudo junto, que no Arch é o jeito que não quebra
+    echo "@ a lista estava velha, atualizando o sistema junto"; "${PM[@]}" -Syu --needed "$@" ;;
+  remove) [ $# -gt 0 ] || exit 2; for p in "$@"; do nome "$p"; [[ $FICA == *" $p "* ]] && { echo "! $p faz parte do sistema, não dá pra tirar"; exit 4; }; done; espera; "${PM[@]}" -Rns "$@" || "${PM[@]}" -Rn "$@" ;;
+  atualiza) espera; "${PM[@]}" -Sy --needed archlinux-keyring && "${PM[@]}" -Su ;;
+  volta | apaga) [[ ${1:-} =~ ^[0-9]+$ ]] || exit 2; exec lite-copia "$c" "$1" ;;
+  fica) exec lite-copia fica ;;
+  cria) exec lite-copia cria "${1:-Guardada por ti}" ;;
+  *) sed -n '2,3s/^# //p' "$0"; exit 2 ;;
+esac

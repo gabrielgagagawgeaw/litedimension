@@ -13,6 +13,8 @@ fi
 modo=${1:-hypr}; existe "$modo" || modo=hypr
 cfg=${XDG_CONFIG_HOME:-$HOME/.config}; base=${XDG_CONFIG_DIRS:-/etc/xdg}; rm -f "$prox"
 export XDG_CURRENT_DESKTOP=XFCE QT_QPA_PLATFORMTHEME=gtk3
+# na ISO a tela não apaga sozinha: ia sumir no meio da instalação
+[ -d /run/archiso ] && xset s off -dpms 2>/dev/null
 while :; do
   mkdir -p "$cfg/xfce4-$modo"
   if [ -d "$cfg/xfce4" ] && [ ! -L "$cfg/xfce4" ]; then mv "$cfg/xfce4" "$cfg/xfce4-antigo-$(date +%s)"; fi

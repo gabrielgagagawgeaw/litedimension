@@ -30,6 +30,18 @@ jobs:
           ESPERA=40 python3 ferramentas/vm.py "$I" /var/tmp/fotos-uefi uefi
           ESPERA=40 python3 ferramentas/vm.py "$I" /var/tmp/fotos-bios bios
           for i in uefi bios; do cp /var/tmp/fotos-$i/mesa.png /var/tmp/lite/saida/foto-$i.png; done
+      - name: Guardar os pacotes
+        # é deste lugar que os PCs instalados pegam as atualizações da própria Lite Dimension
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /var/tmp/lite/repo; R="$GITHUB_REPOSITORY"
+          gh release view pacotes --repo "$R" >/dev/null 2>&1 || gh release create pacotes --repo "$R" --target "$GITHUB_SHA" --prerelease --title "Pacotes" --notes "Não precisa baixar nada daqui. É deste lugar que a Lite Dimension instalada pega as atualizações dela."
+          mkdir lista && repo-add -q lista/litedimension.db.tar.gz lite-*.pkg.tar.zst
+          cp -L lista/litedimension.db lista/litedimension.files .; gh release upload pacotes --repo "$R" --clobber lite-*.pkg.tar.zst
+          # a lista vai por último: nunca aponta pra um pacote que ainda não subiu
+          gh release upload pacotes --repo "$R" --clobber litedimension.db litedimension.files
+          gh release view pacotes --repo "$R" --json assets --jq '.assets[].name' | grep '\.pkg\.tar\.zst$' | while read -r a; do [ -e "$a" ] || gh release delete-asset pacotes "$a" --repo "$R" -y; done
       - name: Criar a versão
         env:
           GH_TOKEN: ${{ github.token }}

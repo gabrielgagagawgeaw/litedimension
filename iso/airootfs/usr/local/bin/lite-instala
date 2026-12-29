@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""lite-instala: a parte do Lite Hello que mexe no disco. Só existe na ISO.
+
+  lite-instala discos           mostra os discos, o que tem em cada um e onde dá pra instalar (JSON). Não grava nada.
+  lite-instala confere PEDIDO   confere o pedido e diz o que faria. Não grava nada.
+  lite-instala vai PEDIDO       instala. PEDIDO é um arquivo JSON; o progresso sai como "@ 35 texto".
+
+Regras que não mudam: nunca toca no disco ou na partição de onde a ISO está rodando, e só formata o que veio escrito no pedido."""
+import glob, json, os, re, shutil, subprocess as sp, sys, tempfile, time
+
+ALVO = '/mnt/lite'; GB = 10**9; MINIMO = 15 * GB
+UEFI = os.path.isdir('/sys/firmware/efi')
+T_EFI, T_BIOS, T_RAIZ = 'c12a7328-f81f-11d2-ba4b-00a0c93ec93b', '21686148-6449-6e6f-744e-656564454649', '4f68bce3-e8cd-4db1-96e7-fbcaf984b709'
+SUB = [('@', '/'), ('@home', '/home'), ('@log', '/var/log'), ('@pacotes', '/var/cache/pacman/pkg'), ('@copias', '/.copias')]
+OPC = 'noatime,compress=zstd:1'
+
+NOVAS = []  # partições que esta instalação criou no espaço livre
+class Erro(Exception): pass
+def desfaz():
+    """deu errado no meio: devolve o espaço livre como estava, pra dar pra tentar de novo"""
+    if os.path.ismount(ALVO): sp.run(['umount', '-R', ALVO])
+    for d in {d for d, _ in NOVAS}: sp.run(['sfdisk', '--no-reread', '--force', '--delete', d, *[n for x, n in NOVAS if x == d]]); sp.run(['partx', '-u', d])
+def roda(*c, entrada=None, aceita=(0,), cala=False):
+    r = sp.run(c, input=entrada, text=True, stdout=sp.PIPE, stderr=sp.STDOUT)
+    if not cala: print('$', ' '.join(c), '->', r.returncode, flush=True); r.stdout.strip() and print(r.stdout.strip()[-3000:], flush=True)
+    if aceita is not None and r.returncode not in aceita: raise Erro(f"{c[0]} falhou: {(r.stdout or '').strip().splitlines()[-1:] or ['sem mensagem']}")
+    return r.stdout
+def le(*c): return sp.run(c, text=True, stdout=sp.PIPE, stderr=sp.DEVNULL).stdout
+def diz(p, t): print(f'@ {int(p)} {t}', flush=True)
+def poe(arq, t, modo=0o644):
+    p = ALVO + arq; os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w') as f: f.write(t)
+    os.chmod(p, modo)
+
+# ---------- olhar os discos ----------
+def blocos():
+    c = 'NAME,PATH,SIZE,TYPE,FSTYPE,LABEL,PARTTYPE,PARTLABEL,MODEL,VENDOR,TRAN,RM,RO,MOUNTPOINTS,PKNAME,PTTYPE,START,LOG-SEC,PARTN,UUID'
+    return json.loads(le('lsblk', '-J', '-b', '-o', c))['blockdevices']
+def protegidos(B):
+    """a partição (e o disco dela) de onde a ISO está rodando, seja pendrive ou arquivo .iso numa partição"""
+    f = set()
+    for m in ('/run/archiso/bootmnt', '/run/archiso/img_dev', '/run/archiso/cowspace'):
+        s = le('findmnt', '-nro', 'SOURCE', m).strip().split('[')[0]
+        if s.startswith('/dev/loop'): s = le('findmnt', '-nro', 'SOURCE', '-T', le('losetup', '-nO', 'BACK-FILE', s).strip() or '/').strip()
+        if s.startswith('/dev/'): f.add(os.path.realpath(s))
+    d = set()
+    for b in B:
+        for p in [b] + b.get('children', []):
+            if p['path'] in f: d.add(b['path'])
+    return f, d
+def quem(p):
+    """nome do sistema que mora numa partição, olhando só pra ler"""
+    fs = p['fstype'] or ''
+    if fs not in ('ext4', 'btrfs', 'xfs', 'ntfs'): return ''
+    ja = [m for m in p['mountpoints'] or [] if m]; t = ja[0] if ja else tempfile.mkdtemp(prefix='lite-olha-')
+    op = {'ext4': 'ro,noload', 'btrfs': 'ro,nologreplay', 'xfs': 'ro,norecovery', 'ntfs': 'ro'}[fs]
+    if not ja and sp.run(['mount', '-t', 'ntfs3' if fs == 'ntfs' else fs, '-o', op, p['path'], t], stderr=sp.DEVNULL).returncode: os.rmdir(t); return ''
+    try:
+        if fs == 'ntfs':
+            k = {x.lower(): x for x in os.listdir(t)}
+            return 'Windows' if 'windows' in k and os.path.isdir(f"{t}/{k['windows']}/System32") else ''
+        for r in ['', '/@', '/root', '/@rootfs'] + [x[len(t):] for x in glob.glob(t + '/*') if os.path.isdir(x + '/etc')]:
+            for o in ('/etc/os-release', '/usr/lib/os-release'):
+                try:
+                    for l in open(t + r + o):
+                        if l.startswith('PRETTY_NAME='): return re.sub(r'\s*\(.*', '', l.split('=', 1)[1].strip().strip('"'))
+                except OSError: pass
+        return ''
+    except OSError: return ''
+    finally:
+        if not ja: sp.run(['umount', t], stderr=sp.DEVNULL); os.path.ismount(t) or os.rmdir(t)
+def vagas(d):
+    """pedaços livres do disco: (primeiro setor, tamanho em bytes)"""
+    r = []
+    for l in le('sfdisk', '--bytes', '-F', d['path']).splitlines():
+        n = l.split()  # começo, fim, setores, bytes
+        if len(n) == 4 and all(x.isdigit() for x in n) and int(n[3]) > GB: r.append((int(n[0]), int(n[3])))
+    return r
+def discos():
+    B = blocos(); f, d = protegidos(B); s = []
+    for b in B:
+        if b['type'] != 'disk' or b['ro'] or not b['size'] or re.match(r'/dev/(zram|loop|sr|fd|ram)', b['path']): continue
+        P = []
+        for p in b.get('children', []):
+            if p['type'] != 'part': continue
+            P.append(dict(path=p['path'], ini=int(p['start'] or 0), tam=p['size'], fs=p['fstype'] or '', nome=p['label'] or p['partlabel'] or '', so=quem(p), efi=(p['parttype'] or '').lower() in (T_EFI, '0xef'), presa=p['path'] in f, usada=[m for m in p['mountpoints'] or [] if m], ext=(p['parttype'] or '').lower() in ('0x5', '0xf', '0x85')))
+        s.append(dict(path=b['path'], tam=b['size'], setor=b['log-sec'] or 512, nome=' '.join(x.strip() for x in (b['vendor'] or '', b['model'] or '') if x.strip() and x.strip() != 'ATA' and not x.startswith('0x')) or 'Disco', tipo='Pendrive ou HD externo' if b['tran'] == 'usb' or b['rm'] else {'nvme': 'SSD NVMe', 'sata': 'SATA'}.get(b['tran'] or '', 'Disco'), usb=b['tran'] == 'usb', tabela=b['pttype'] or '', preso=b['path'] in d, partes=P, vagas=vagas(b) if b['pttype'] else ([(2048, b['size'] - 2 * 2**20)] if not b['fstype'] else [])))
+    return dict(uefi=UEFI, minimo=MINIMO, discos=s)
+def nvidia():
+    for l in le('lspci', '-nn', '-d', '10de::0300').splitlines() + le('lspci', '-nn', '-d', '10de::0302').splitlines():
+        m = re.search(r'\[10de:([0-9a-f]{4})\]', l); n = re.search(r'NVIDIA Corporation \S* ?\[?([^\]\[]+)', l)
+        # o driver aberto da NVIDIA serve da GTX 16 e RTX 20 pra cima
+        return dict(nome=(n[1].strip() if n else 'NVIDIA'), serve=int(m[1], 16) >= 0x1e00 if m else False)
+    return None
+
+# ---------- conferir ----------
+def confere(q):
+    D = discos()['discos']; m = q.get('modo'); disco = next((d for d in D if d['path'] == q.get('disco')), None); faz = []
+    if m not in ('disco', 'vaga', 'particao') or not disco: raise Erro('não achei esse disco')
+    if m == 'disco':
+        if disco['preso']: raise Erro('a ISO está rodando desse disco: apagar ele ia derrubar a instalação')
+        if disco['tam'] < MINIMO: raise Erro('esse disco é pequeno demais')
+        faz.append(f"APAGAR TUDO em {disco['path']} ({disco['nome']})")
+    elif m == 'vaga':
+        v = next((v for v in disco['vagas'] if v[0] == q.get('ini')), None)
+        if not v: raise Erro('esse espaço livre mudou: abre a tela dos discos de novo')
+        q['tam'] = min(int(q.get('tam') or v[1]), v[1])
+        if q['tam'] < MINIMO: raise Erro('precisa de pelo menos 15 GB livres')
+        if disco['tabela'] == 'dos' and len([p for p in disco['partes'] if int(re.search(r'\d+$', p['path'])[0]) < 5]) >= 4: raise Erro('esse disco é do tipo antigo e já tem 4 partições: não cabe mais uma')
+        faz.append(f"criar uma partição de {q['tam'] // GB} GB no espaço livre de {disco['path']}")
+    else:
+        p = next((p for p in disco['partes'] if p['path'] == q.get('particao')), None)
+        if not p: raise Erro('não achei essa partição')
+        if p['presa']: raise Erro('a ISO está rodando dessa partição')
+        if p['efi'] or p['ext']: raise Erro('essa partição é do sistema de boot, não dá pra usar')
+        if p['tam'] < MINIMO: raise Erro('essa partição é pequena demais')
+        if not UEFI and disco['tabela'] == 'gpt' and not any((x['parttype'] or '').lower() == T_BIOS for x in blocos_de(disco['path'])): raise Erro('esse disco precisa de um pedacinho pro boot que ele não tem. Usa a opção de espaço livre')
+        faz.append(f"APAGAR a partição {p['path']} ({p['so'] or p['nome'] or p['fs'] or 'sem nome'})")
+    if UEFI and m != 'disco':
+        # usa a partição de boot que já existe, sem formatar: no mesmo disco primeiro, depois em outro que não seja pendrive
+        E = [(p, d) for d in [disco] + [x for x in D if x is not disco and not x['usb']] for p in d['partes'] if p['efi'] and p['fs'] == 'vfat' and not p['presa']]
+        q['efi'] = E[0][0]['path'] if E else ''
+        if not E and m == 'particao': raise Erro('não achei a partição de boot (EFI). Usa a opção de espaço livre ou o disco inteiro')
+        faz.append(f"usar {q['efi']} pro boot, sem formatar" if E else 'criar uma partição de boot de 512 MB')
+    if not re.fullmatch(r'[a-z][a-z0-9_-]{0,30}', q.get('usuario', '')) or q['usuario'] in ('root', 'lite', 'monta', 'nobody', 'bin', 'daemon', 'mail', 'ftp', 'http'): raise Erro('nome de usuário inválido')
+    if not re.fullmatch(r'[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?', q.get('maquina', '')): raise Erro('nome do PC inválido')
+    if not q.get('senha') or '\n' in q['senha']: raise Erro('falta a senha')
+    if not re.fullmatch(r'[A-Za-z_]+(/[A-Za-z_+-]+)*', q.get('fuso', '')) or not os.path.exists('/usr/share/zoneinfo/' + q['fuso']): raise Erro('fuso inválido')
+    if q.get('idioma') not in ('pt_BR', 'en_US', 'es_ES'): raise Erro('idioma inválido')
+    if not all(re.fullmatch(r'[a-z0-9@._+-]+', x) for x in q.get('pacotes', [])): raise Erro('nome de pacote inválido')
+    return disco, faz
+
+# ---------- preparar o disco ----------
+def solta(pref):
+    for l in sorted((m for b in blocos() for p in [b] + b.get('children', []) if p['path'].startswith(pref) for m in p['mountpoints'] or [] if m), key=len, reverse=True):
+        if l == '[SWAP]': continue
+        roda('umount', l, aceita=None)
+    for l in open('/proc/swaps').read().splitlines()[1:]:
+        if l.split()[0].startswith(pref): roda('swapoff', l.split()[0], aceita=None)
+def tabela(disco, script, *op):
+    antes = {p['path'] for p in blocos_de(disco)}
+    roda('sfdisk', '--wipe', 'always' if not op else 'auto', '--wipe-partitions', 'always', '--no-reread', '--force', *op, disco, entrada=script); roda('partx', '-u', disco, aceita=None); roda('udevadm', 'settle')
+    n = [p for p in blocos_de(disco) if p['path'] not in antes or not op]
+    if op: NOVAS.extend((disco, str(p['partn'])) for p in n)
+    return n
+def blocos_de(disco): return next(b for b in blocos() if b['path'] == disco).get('children', [])
+def acha(L, tipo):
+    r = [p['path'] for p in L if (p['parttype'] or '').lower() == tipo]
+    if not r: raise Erro('a partição nova não apareceu')
+    return r[-1]
+def prepara(q, disco):
+    d = disco['path']; m = q['modo']; efi = ''
+    if m == 'disco':
+        solta(d); roda('wipefs', '-af', d); L = tabela(d, f'label: gpt\nsize=1MiB,type={T_BIOS}\nsize=1GiB,type={T_EFI},name=EFI\ntype={T_RAIZ},name=LiteDimension\n'); raiz, efi = acha(L, T_RAIZ), acha(L, T_EFI); roda('mkfs.fat', '-F32', '-n', 'LITE-EFI', efi)
+    elif m == 'vaga':
+        s = disco['setor']; gpt = disco['tabela'] != 'dos'; ini = -(-q['ini'] * s // 2**20) * 2**20; fim = (q['ini'] * s + q['tam']) // 2**20 * 2**20; t = []
+        if not disco['tabela']: roda('sfdisk', d, entrada='label: gpt\n'); gpt = True
+        if UEFI and not q.get('efi'): t.append(f'start={ini // s},size={512 * 2**20 // s},type={T_EFI if gpt else "ef"}'); ini += 512 * 2**20
+        if not UEFI and gpt and not any((p['parttype'] or '').lower() == T_BIOS for p in blocos_de(d)): t.append(f'start={ini // s},size={2**20 // s},type={T_BIOS}'); ini += 2**20
+        t.append(f'start={ini // s},size={(fim - ini) // s},type={T_RAIZ if gpt else "83"}'); L = tabela(d, '\n'.join(t) + '\n', '--append'); raiz = acha(L, T_RAIZ if gpt else '0x83'); efi = q.get('efi') or (acha(L, T_EFI if gpt else '0xef') if UEFI else '')
+        if efi and not q.get('efi'): roda('mkfs.fat', '-F32', efi)
+    else: raiz = q['particao']; solta(raiz); efi = q.get('efi', '')
+    if raiz in protegidos(blocos())[0]: raise Erro('parei: essa partição é a da ISO')
+    roda('mkfs.btrfs', '-f', '-L', 'LiteDimension', raiz); os.makedirs(ALVO, exist_ok=True); roda('mount', raiz, ALVO)
+    for s, _ in SUB: roda('btrfs', 'subvolume', 'create', f'{ALVO}/{s}')
+    roda('umount', ALVO)
+    for s, p in SUB: os.makedirs(ALVO + p, exist_ok=True); roda('mount', '-o', f'{OPC},subvol={s}', raiz, ALVO + p)
+    if efi: os.makedirs(ALVO + '/boot/efi', exist_ok=True); solta(efi); roda('mount', efi, ALVO + '/boot/efi')
+    return raiz, efi
+
+# ---------- copiar e arrumar ----------
+def copia():
+    s = next((x for x in ['/run/archiso/copytoram/airootfs.sfs'] + glob.glob('/run/archiso/bootmnt/*/x86_64/airootfs.sfs') if os.path.exists(x)), None)
+    if not s: raise Erro('não achei o sistema dentro da ISO')
+    p = sp.Popen(['unsquashfs', '-f', '-percentage', '-d', ALVO, s], stdout=sp.PIPE, stderr=open('/tmp/unsquash.log', 'w')); buf = b''; ult = -1
+    while True:
+        c = p.stdout.read1(256)
+        if not c: break
+        n = re.findall(rb'\d+', c)
+        if n and int(n[-1]) != ult and int(n[-1]) <= 100: ult = int(n[-1]); diz(8 + ult * .52, 'Copiando o sistema')
+    if p.wait() not in (0, 2): raise Erro('a cópia parou: ' + open('/tmp/unsquash.log').read()[-300:])
+def ch(*c, **k): return roda('arch-chroot', ALVO, *c, **k)
+def limpa():
+    """tira o que só serve pra ISO"""
+    for x in ['/etc/lightdm/lightdm.conf.d/50-live.conf', '/etc/sudoers.d/live', '/etc/polkit-1/rules.d/49-live.rules', '/etc/mkinitcpio.conf.d/archiso.conf', '/etc/systemd/journald.conf.d/live.conf', '/etc/systemd/logind.conf.d/live.conf', '/etc/systemd/system/pacman-init.service', '/etc/systemd/system/etc-pacman.d-gnupg.mount', '/etc/systemd/system/multi-user.target.wants/pacman-init.service', '/usr/local/bin/lite-instala', '/etc/machine-id', '/version', '/etc/xdg/autostart/lite-hello-iso.desktop']:
+        if os.path.lexists(ALVO + x): os.remove(ALVO + x)
+    # sem a receita, o pacman não refaz a imagem de boot a cada passo: ela é feita uma vez só, no fim
+    for x in glob.glob(ALVO + '/etc/mkinitcpio.d/*.preset'): os.remove(x)
+    shutil.rmtree(ALVO + '/etc/pacman.d/hooks', ignore_errors=True); shutil.rmtree(ALVO + '/home/lite', ignore_errors=True); shutil.rmtree(ALVO + '/usr/share/lite-instala', ignore_errors=True)
+    for a in ('passwd', 'shadow', 'group', 'gshadow'):
+        p = f'{ALVO}/etc/{a}'; m = os.stat(p).st_mode; L = [l for l in open(p) if not l.startswith('lite:')]
+        if a in ('group', 'gshadow'): L = [re.sub(r'(?<=[:,])lite(,|$)', '', l.rstrip('\n')).rstrip(',') + '\n' for l in L]
+        open(p, 'w').writelines(L); os.chmod(p, m)
+def kernel():
+    m = sorted(glob.glob(ALVO + '/usr/lib/modules/*/vmlinuz'))
+    if not m: raise Erro('não achei o kernel')
+    for v in m: n = open(os.path.dirname(v) + '/pkgbase').read().strip(); shutil.copy(v, f'{ALVO}/boot/vmlinuz-{n}')
+    for u in glob.glob('/usr/share/lite-instala/*-ucode.img'): shutil.copy(u, ALVO + '/boot/')
+    for v in m:
+        n = open(os.path.dirname(v) + '/pkgbase').read().strip()
+        poe(f'/etc/mkinitcpio.d/{n}.preset', f'# feito pelo Lite Hello\nALL_kver="/boot/vmlinuz-{n}"\nPRESETS=(\'default\')\ndefault_image="/boot/initramfs-{n}.img"\n')
+def ajusta(q, raiz, efi):
+    loc = {'pt_BR': ['pt_BR.UTF-8', 'en_US.UTF-8'], 'en_US': ['en_US.UTF-8', 'pt_BR.UTF-8'], 'es_ES': ['es_ES.UTF-8', 'en_US.UTF-8']}[q['idioma']]; g = ALVO + '/etc/locale.gen'; t = [l for l in open(g) if l.startswith('#')] if os.path.exists(g) else []
+    open(g, 'w').writelines(t + [f'{l} UTF-8\n' for l in loc]); poe('/etc/locale.conf', f'LANG={loc[0]}\n'); poe('/etc/hostname', q['maquina'] + '\n'); poe('/etc/hosts', f"127.0.0.1 localhost\n::1 localhost\n127.0.1.1 {q['maquina']}\n")
+    l, _, v = q.get('teclado', 'br:').partition(':'); v = v or ('abnt2' if l == 'br' else ''); con = {'br': 'br-abnt2', 'us': 'us-acentos' if v == 'intl' else 'us', 'pt': 'pt-latin9', 'es': 'es', 'latam': 'la-latin1', 'fr': 'fr-latin9', 'de': 'de-latin1', 'it': 'it', 'gb': 'uk'}.get(l, 'us')
+    poe('/etc/vconsole.conf', f'KEYMAP={con}\n'); poe('/etc/X11/xorg.conf.d/00-keyboard.conf', f'Section "InputClass"\n    Identifier "teclado do sistema"\n    MatchIsKeyboard "on"\n    Option "XkbLayout" "{l}"\n    Option "XkbVariant" "{v}"\n    Option "XkbModel" "{"abnt2" if l == "br" else "pc105"}"\nEndSection\n')
+    z = ALVO + '/etc/localtime'; os.path.lexists(z) and os.remove(z); os.symlink('/usr/share/zoneinfo/' + q['fuso'], z)
+    win = any(p['so'] == 'Windows' for d in q['_discos'] for p in d['partes'])
+    # o Windows guarda a hora local no relógio da placa: se tem um do lado, combina com ele
+    poe('/etc/adjtime', f"0.0 0 0.0\n0\n{'LOCAL' if win else 'UTC'}\n"); poe('/etc/fstab', fstab(raiz, efi)); poe('/etc/machine-id', 'uninitialized\n', 0o444)
+    poe('/etc/sudoers.d/10-wheel', '%wheel ALL=(ALL:ALL) ALL\n', 0o440); ch('locale-gen'); u = q['usuario']; ch('useradd', '-m', '-s', '/bin/bash', '-c', re.sub(r'[:,\n]', ' ', q.get('nome') or u), '-G', 'wheel', u)
+    r = sp.run(['arch-chroot', ALVO, 'chpasswd'], input=f"{u}:{q['senha']}\n", text=True, capture_output=True)
+    if r.returncode: raise Erro('não consegui guardar a senha')
+    ch('passwd', '-l', 'root')
+    if q.get('entra'): poe('/etc/lightdm/lightdm.conf.d/50-entra.conf', f"[Seat:*]\nautologin-user={u}\n"); ch('groupadd', '-rf', 'autologin'); ch('gpasswd', '-a', u, 'autologin')
+    # leva junto o visual que a pessoa montou na ISO e as redes de Wi-Fi que ela já conectou
+    L = '/home/lite'
+    for p in ('.config/litedimension', '.config/xfce4-hypr/xfconf/xfce-perchannel-xml/keyboard-layout.xml', '.config/xfce4-hypr/xfconf/xfce-perchannel-xml/keyboards.xml'):
+        o, d = f'{L}/{p}', f'{ALVO}/home/{u}/{p}'
+        if os.path.exists(o): os.makedirs(os.path.dirname(d), exist_ok=True); (shutil.copytree if os.path.isdir(o) else shutil.copy)(o, d)
+    ch('chown', '-R', f'{u}:{u}', f'/home/{u}')
+    for w in glob.glob('/etc/NetworkManager/system-connections/*'): d = ALVO + w; os.makedirs(os.path.dirname(d), exist_ok=True); shutil.copy(w, d); os.chmod(d, 0o600)
+def uuid(d): return le('blkid', '-s', 'UUID', '-o', 'value', d).strip()
+def fstab(raiz, efi):
+    t = '# feito pelo Lite Hello\n'
+    # a linha do / vai sem o subvolume: quem escolhe é o menu do boot, pra dar pra ligar numa versão guardada
+    for s, p in SUB: t += f'UUID={uuid(raiz)} {p} btrfs rw,{OPC}{"" if p == "/" else f",subvol=/{s}"} 0 0\n'
+    return t + (f'UUID={uuid(efi)} /boot/efi vfat rw,umask=0077,shortname=winnt 0 2\n' if efi else '')
+def boot(q, disco, efi):
+    p = ALVO + '/etc/default/grub'; t = open(p).read()
+    for k, v in {'GRUB_DISTRIBUTOR': '"Lite Dimension"', 'GRUB_TIMEOUT': '5', 'GRUB_CMDLINE_LINUX_DEFAULT': '"quiet loglevel=3 nowatchdog"', 'GRUB_DISABLE_OS_PROBER': 'false', 'GRUB_GFXMODE': 'auto', 'GRUB_THEME': '"/usr/share/grub/themes/lite/theme.txt"'}.items():
+        if k == 'GRUB_THEME' and not os.path.exists(ALVO + v.strip('"')): continue
+        t = re.sub(rf'(?m)^#?\s*{k}=.*\n', '', t) + f'{k}={v}\n'
+    open(p, 'w').write(t)
+    # o nome no menu fica só "Lite Dimension", e as entradas técnicas da placa-mãe ficam de fora
+    a = ALVO + '/etc/grub.d/10_linux'; t = open(a).read().replace('OS="${GRUB_DISTRIBUTOR} Linux"', 'OS="${GRUB_DISTRIBUTOR}"'); open(a, 'w').write(t)
+    for x in ('31_efi_bootnext', '15_ostree', '20_linux_xen'): os.path.exists(f'{ALVO}/etc/grub.d/{x}') and os.chmod(f'{ALVO}/etc/grub.d/{x}', 0o644)
+    ch('mkinitcpio', '-P', aceita=(0, 1))
+    if not glob.glob(ALVO + '/boot/initramfs-*.img'): raise Erro('o mkinitcpio não fez a imagem de boot')
+    if UEFI:
+        ch('grub-install', '--target=x86_64-efi', '--efi-directory=/boot/efi', '--bootloader-id=LiteDimension')
+        # algumas placas só procuram neste lugar. Só põe se não tiver o de outro sistema
+        r = ALVO + '/boot/efi/EFI/BOOT/BOOTX64.EFI'
+        if not os.path.exists(r): os.makedirs(os.path.dirname(r), exist_ok=True); shutil.copy(ALVO + '/boot/efi/EFI/LiteDimension/grubx64.efi', r)
+    else: ch('grub-install', '--target=i386-pc', disco['path'])
+    ch('grub-mkconfig', '-o', '/boot/grub/grub.cfg')
+def baixa(q):
+    """driver e apps: se a internet falhar, a instalação continua e isso fica pra depois"""
+    P = list(q.get('pacotes', [])); nv = nvidia() if q.get('nvidia') else None
+    if nv and nv['serve']: P += ['nvidia-open-lts', 'nvidia-utils', 'lib32-nvidia-utils']
+    if 'steam' in P: P += ['lib32-mesa', 'lib32-vulkan-radeon', 'lib32-vulkan-intel', 'ttf-liberation']
+    if not P and not q.get('atualiza'): return ''
+    diz(74, 'Baixando os apps' if q.get('pacotes') else 'Baixando atualizações'); r = sp.Popen(['arch-chroot', ALVO, 'pacman', '-Syu', '--noconfirm', '--needed', '--noprogressbar', *dict.fromkeys(P)], stdin=sp.DEVNULL, stdout=sp.PIPE, stderr=sp.STDOUT, text=True); n = 0
+    for l in r.stdout:
+        l = l.strip(); print(l, flush=True); m = re.match(r'(?:instalando|atualizando|installing|upgrading) (\S+?)\.{3}', l)
+        if m: n += 1; diz(min(86, 78 + n / 25), 'Instalando ' + m[1])
+        elif 'baixando' in l or 'downloading' in l: n += .3; diz(min(78, 74 + n / 40), 'Baixando os apps')
+    return '' if r.wait() == 0 else 'Os apps e o driver não baixaram. Dá pra instalar depois, já dentro do sistema.'
+def vai(q):
+    disco, faz = confere(q); q['_discos'] = discos()['discos']; print('vou:', '; '.join(faz), flush=True); aviso = ''
+    if os.path.ismount(ALVO): roda('umount', '-R', ALVO)
+    diz(2, 'Preparando o disco'); raiz, efi = prepara(q, disco); copia()
+    diz(61, 'Arrumando o sistema'); limpa(); diz(64, 'Criando tua conta'); ajusta(q, raiz, efi)
+    diz(70, 'Preparando a loja de programas'); ch('pacman-key', '--init'); ch('pacman-key', '--populate', 'archlinux')
+    sobra = ['mkinitcpio-archiso', 'syslinux', 'memtest86+', 'memtest86+-efi', 'arch-install-scripts', 'gparted', 'squashfs-tools'] + ([] if q.get('acesso') else ['onboard', 'orca', 'espeak-ng'])
+    v = le('systemd-detect-virt').strip()
+    if v not in ('kvm', 'qemu'): sobra += ['qemu-guest-agent', 'spice-vdagent']
+    if v != 'oracle': sobra += ['virtualbox-guest-utils']
+    if v != 'vmware': sobra += ['open-vm-tools']
+    ch('pacman', '-Rns', '--noconfirm', *[p for p in sobra if le('pacman', '-r', ALVO, '-Q', p)], aceita=None); ch('pacman', '-D', '--asdeps', 'python', aceita=None); aviso = baixa(q)
+    diz(87, 'Preparando o boot'); kernel(); boot(q, disco, efi)
+    diz(97, 'Guardando uma cópia do sistema novo'); os.path.exists(ALVO + '/usr/bin/lite-copia') and ch('lite-copia', 'cria', 'Recém-instalado', 'fabrica', aceita=None)
+    roda('sync'); roda('umount', '-R', ALVO, aceita=None); diz(100, aviso or 'Pronto')
+
+if __name__ == '__main__':
+    c = sys.argv[1:] or ['']
+    try:
+        if os.geteuid(): raise Erro('precisa ser root (sudo)')
+        if c[0] == 'discos': print(json.dumps({**discos(), 'nvidia': nvidia()}, ensure_ascii=False))
+        elif c[0] in ('confere', 'vai'):
+            q = json.load(open(c[1]))
+            if c[0] == 'confere': print(json.dumps({'faz': confere(q)[1]}, ensure_ascii=False))
+            else: os.remove(c[1]); vai(q)
+        else: print(__doc__)
+    except Erro as e: NOVAS and desfaz(); print(f'! {e}', flush=True); sys.exit(1)
+    except Exception as e: import traceback; traceback.print_exc(); NOVAS and desfaz(); print(f'! {type(e).__name__}: {e}', flush=True); sys.exit(1)

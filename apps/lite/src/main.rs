@@ -1,9 +1,9 @@
 //! lite: a mesa da Lite Dimension num programa só (barra, menu, painel rápido, avisos, wallpaper, widgets e Aparência).
 //! `lite mesa` fica ligado; os outros comandos só mandam recado pra ele.
-mod aparencia; mod avisos; mod bandeja; mod barra; mod bt; mod casa; mod conf; mod cor; mod discos; mod galeria; mod lupa; mod menu; mod mesa; mod painel; mod papel; mod rede; mod sis; mod som; mod tela; mod tema; mod ui; mod widgets; mod x;
+mod aparencia; mod atualiza; mod avisos; mod bandeja; mod barra; mod bt; mod casa; mod catalogo; mod conf; mod cor; mod discos; mod galeria; mod hello; mod loja; mod lupa; mod menu; mod mesa; mod pacotes; mod painel; mod papel; mod rede; mod sis; mod som; mod tela; mod tema; mod ui; mod widgets; mod widgets2; mod x;
 use gtk::{gio, glib, prelude::*};
 
-const AJUDA: &str = "lite menu         abre o menu de apps\nlite painel       painel rápido (Wi-Fi, som, avisos)\nlite wallpapers   galeria de wallpapers\nlite aparencia    cores, fontes, barra, widgets e teclado\nlite energia      desligar, reiniciar, bloquear\nlite som +5|-5|mudo   volume\nlite brilho +10|-10   brilho da tela\nlite jogo         liga e desliga o modo jogo\nlite print [tela|janela|pedaco]\nlite trava        bloqueia a tela\nlite papel NOME   troca o wallpaper (lite papel lista, lite papel surpresa)\nlite visual NOME  troca o tema (lite visual lista)\nlite tema         reaplica o visual no sistema";
+const AJUDA: &str = "lite menu         abre o menu de apps\nlite painel       painel rápido (Wi-Fi, som, avisos)\nlite wallpapers   galeria de wallpapers\nlite aparencia    cores, fontes, barra, widgets e teclado\nlite energia      desligar, reiniciar, bloquear\nlite som +5|-5|mudo   volume\nlite brilho +10|-10   brilho da tela\nlite hello        boas-vindas (na ISO, instala o sistema)\nlite loja [nome]  Litestore\nlite atualiza     atualizações e voltar atrás\nlite jogo         liga e desliga o modo jogo\nlite print [tela|janela|pedaco]\nlite trava        bloqueia a tela\nlite papel NOME   troca o wallpaper (lite papel lista, lite papel surpresa)\nlite visual NOME  troca o tema (lite visual lista)\nlite tema         reaplica o visual no sistema";
 
 fn main() -> glib::ExitCode {
     let a: Vec<String> = std::env::args().collect(); let c = a.get(1).map(String::as_str).unwrap_or("");
@@ -19,6 +19,9 @@ fn main() -> glib::ExitCode {
         // usado na montagem: deixa o tema de fábrica pronto pra tela de login e pros efeitos
         "tema-em" => { tema::fabrica(std::path::Path::new(&a.get(2).cloned().unwrap_or_else(|| ".".into()))); return glib::ExitCode::SUCCESS }
         "print" => { let m = match a.get(2).map(String::as_str) { Some("tela") => "-f", Some("janela") => "-w", _ => "-r" }; ui::roda(&format!("xfce4-screenshooter {m}")); return glib::ExitCode::SUCCESS }
+        "hello" => return hello::roda_app(),
+        "loja" => return loja::roda_app(a.get(2).cloned()),
+        "atualiza" => return atualiza::roda_app(),
         "trava" => { painel::trava(); return glib::ExitCode::SUCCESS }
         _ => {}
     }
@@ -32,6 +35,6 @@ fn main() -> glib::ExitCode {
 }
 fn liga(app: &gtk::Application) {
     std::mem::forget(app.hold()); casa::comeca(); gtk::Settings::default().inspect(|s| s.set_gtk_enable_animations(casa::v().animacoes));
-    mesa::abre(); barra::abre(); avisos::liga(); bandeja::liga(); rede::vigia(); som::le(); for s in [3, 8, 20] { glib::timeout_add_seconds_local_once(s, || if !som::agora().tem { som::le() }); } tela::volta(); discos::vigia();
+    mesa::abre(); barra::abre(); avisos::liga(); bandeja::liga(); rede::vigia(); som::le(); for s in [3, 8, 20] { glib::timeout_add_seconds_local_once(s, || if !som::agora().tem { som::le() }); } tela::volta(); discos::vigia(); atualiza::de_vez_em_quando();
     x::vigia(|e| { casa::poe_est(e); barra::janelas(); mesa::olha() }); x::super_sozinho(menu::vira);
 }
