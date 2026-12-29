@@ -1,6 +1,7 @@
 #!/bin/sh
 # Liga o compositor (sombra, transparência, desfoque e animações) do jeito que a placa de vídeo aguenta.
 # lite-efeitos [liga|desliga|troca|recarrega]    LITE_EFEITOS=0 na sessão deixa desligado
+# lite-efeitos aguenta    responde se tem placa de vídeo funcionando (0 = tem)
 modo=${LITE_MESA:-hypr}; cfg=${XDG_CONFIG_HOME:-$HOME/.config}/litedimension/picom-$modo.conf
 [ -f "$cfg" ] || cfg=/usr/share/litedimension/picom/$modo.conf
 acelera() {
@@ -13,4 +14,4 @@ vivo() { pgrep -r S,R,D -u "$(id -u)" -x picom >/dev/null; }
 liga() { [ "${LITE_EFEITOS:-1}" = 0 ] && return; vivo && return
   if acelera; then set -- --backend glx --vsync; else set -- --backend xrender --no-vsync; [ -f "${cfg%.conf}-leve.conf" ] && cfg=${cfg%.conf}-leve.conf; fi
   setsid picom --config "$cfg" "$@" >/dev/null 2>&1 & }
-case ${1:-liga} in liga) liga ;; desliga) pkill -u "$(id -u)" -x picom ;; troca) if vivo; then pkill -u "$(id -u)" -x picom; else LITE_EFEITOS=1 liga; fi ;; recarrega) vivo && pkill -USR1 -u "$(id -u)" -x picom ;; esac
+case ${1:-liga} in aguenta) acelera ;; liga) liga ;; desliga) pkill -u "$(id -u)" -x picom ;; troca) if vivo; then pkill -u "$(id -u)" -x picom; else LITE_EFEITOS=1 liga; fi ;; recarrega) vivo && pkill -USR1 -u "$(id -u)" -x picom ;; esac

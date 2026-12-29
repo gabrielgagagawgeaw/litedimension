@@ -6,6 +6,6 @@
 - Um jeito fácil de abrir programa do Windows (Wine).
 - Jogos com o Fix, no estilo dos jogos clássicos de Linux.
 - Surpresa rara: o Fix espiando a tela (1 chance em 10 milhões).
-- Repositório online assinado, pra receber atualização da Lite Dimension pelo pacman.
+- Assinar o repositório online (ele já existe desde a 0.4, mas sem assinatura).
 - ISO pessoal com o app do Claude, se a licença deixar.
 - Conferir se o nome e a logo estão livres antes da ISO pública.

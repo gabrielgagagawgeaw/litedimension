@@ -4,7 +4,7 @@ Linux distro made with claude 🫣 don't flame me
 
 Uma distro leve, base Arch, com um XFCE que parece o Hyprland. **Ainda é teste:** usa só numa máquina virtual.
 
-![A mesa da versão 0.1](docs/fotos/v0.1.png)
+![A Litestore na versão 0.4](docs/fotos/v0.4-litestore.png)
 
 - **Baixar:** vai em [Releases](../../releases)
 - **O que já foi decidido:** [docs/decisoes.md](docs/decisoes.md)

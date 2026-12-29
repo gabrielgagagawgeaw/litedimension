@@ -14,7 +14,7 @@ pub fn vira() { if p().is_some() { fecha() } else if glib::monotonic_time() - FE
 fn abre() {
     let w = gtk::Window::new(gtk::WindowType::Toplevel); w.set_title("Painel rápido"); w.set_type_hint(gdk::WindowTypeHint::Dialog); w.set_decorated(false); w.set_resizable(false); w.set_skip_taskbar_hint(true); w.set_skip_pager_hint(true); w.set_keep_above(true); w.set_app_paintable(true); w.stick(); vidro(&w);
     let c = classe(pilha(8), "lite caixa"); c.set_size_request(L, -1); w.add(&c); let q = Rc::new(P { win: w.clone(), cx: c, pag: Cell::new(Pag::Inicio) }); A.with(|a| *a.borrow_mut() = Some(q));
-    w.connect_key_press_event(|_, e| if e.keyval() == gdk::keys::constants::Escape { if let Some(p) = p() { if p.pag.get() != Pag::Inicio { p.pag.set(Pag::Inicio); refaz(); return Propagation::Stop } } fecha(); Propagation::Stop } else { Propagation::Proceed }); let ja = Cell::new(false); w.connect_is_active_notify(move |w| if w.is_active() { ja.set(true) } else if ja.get() { glib::idle_add_local_once(fecha); });
+    w.connect_key_press_event(|_, e| if e.keyval() == gdk::keys::constants::Escape { if let Some(p) = p() { if p.pag.get() != Pag::Inicio { p.pag.set(Pag::Inicio); refaz(); return Propagation::Stop } } fecha(); Propagation::Stop } else { Propagation::Proceed }); crate::menu::perdeu_foco(&w, Rc::new(fecha));
     w.connect_size_allocate(|w, _| lugar(w)); refaz(); w.show_all(); lugar(&w); w.present(); crate::barra::acende(true); avisos::viu(); som::le_e(refaz);
 }
 fn lugar(w: &gtk::Window) { let g = mesa::principal().0; let (_, h) = w.size(); let y = mesa::VAO * 2 + crate::barra::ALT; w.move_(g.x() + g.width() - L - mesa::VAO, if casa::v().barra == "cima" { g.y() + y } else { g.y() + g.height() - y - h }) }

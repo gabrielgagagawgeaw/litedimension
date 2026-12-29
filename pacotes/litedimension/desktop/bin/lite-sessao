@@ -13,6 +13,8 @@ fi
 modo=${1:-hypr}; existe "$modo" || modo=hypr
 cfg=${XDG_CONFIG_HOME:-$HOME/.config}; base=${XDG_CONFIG_DIRS:-/etc/xdg}; rm -f "$prox"
 export XDG_CURRENT_DESKTOP=XFCE QT_QPA_PLATFORMTHEME=gtk3
+# sem placa de vídeo os programas novos (GTK 4, quase todo app do Flathub) abrem sem as letras: pede o desenho simples
+[ -z "$GSK_RENDERER" ] && ! lite-efeitos aguenta && export GSK_RENDERER=cairo
 # na ISO a tela não apaga sozinha: ia sumir no meio da instalação
 [ -d /run/archiso ] && xset s off -dpms 2>/dev/null
 while :; do
@@ -22,7 +24,7 @@ while :; do
   export LITE_MESA=$modo XDG_CONFIG_DIRS=/etc/xdg/lite-$modo:/etc/xdg/lite:$base
   # o xfconf é chamado pelo D-Bus: ele precisa saber de qual mesa ler
   pkill -u "$(id -u)" -x xfconfd 2>/dev/null
-  dbus-update-activation-environment --systemd LITE_MESA XDG_CONFIG_DIRS XDG_CURRENT_DESKTOP QT_QPA_PLATFORMTHEME 2>/dev/null
+  dbus-update-activation-environment --systemd LITE_MESA XDG_CONFIG_DIRS XDG_CURRENT_DESKTOP QT_QPA_PLATFORMTHEME ${GSK_RENDERER:+GSK_RENDERER} 2>/dev/null
   # primeira vez: deixa cores, ícones e bordas prontos antes de qualquer janela aparecer
   [ "$modo" = hypr ] && [ ! -d "${XDG_DATA_HOME:-$HOME/.local/share}/themes/Lite-A" ] && [ ! -d "${XDG_DATA_HOME:-$HOME/.local/share}/themes/Lite-B" ] && LITE_EFEITOS=0 lite tema
   startxfce4

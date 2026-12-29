@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Litestore
+Comment=Instalar e tirar apps
+Exec=lite loja
+Icon=io.github.litedimension.Loja
+Categories=System;
+Keywords=programa;app;instalar;flathub;pacman;
+StartupWMClass=io.github.litedimension.Loja

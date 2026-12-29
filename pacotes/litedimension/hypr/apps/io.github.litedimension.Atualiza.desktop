@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Atualizações
+Comment=Atualizar o sistema e voltar atrás
+Exec=lite atualiza
+Icon=io.github.litedimension.Atualiza
+Categories=System;
+Keywords=atualizar;update;voltar;versão;snapshot;
+StartupWMClass=io.github.litedimension.Atualiza

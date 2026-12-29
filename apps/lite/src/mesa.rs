@@ -43,6 +43,7 @@ fn troca_papel(v: &Visual, anima: bool) {
         let q = Rc::downgrade(&t); t.area.add_tick_callback(move |a, _| { a.queue_draw(); let Some(t) = q.upgrade() else { return glib::ControlFlow::Break }; if t.troca.borrow().as_ref().map_or(true, |x| x.1 != i) { return glib::ControlFlow::Break } if (glib::monotonic_time() - i) as f64 / 1000. > dura { t.troca.replace(None); return glib::ControlFlow::Break } glib::ControlFlow::Continue });
     }
 }
+pub fn redesenha() { T.with(|t| for x in t.borrow().iter() { x.win.queue_draw() }); }
 pub fn testa_troca() { let v = casa::v(); troca_papel(&v, true) }
 fn prin() -> Option<Rc<Tela>> { T.with(|t| t.borrow().iter().find(|t| t.prin).or(t.borrow().first()).cloned()) }
 pub fn mostra_widgets(on: bool) { if let Some(t) = prin() { t.fixo.set_visible(on) } }

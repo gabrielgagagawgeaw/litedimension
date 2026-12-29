@@ -3,6 +3,18 @@
 Mais novo em cima. Formato: o que foi feito, o que quebrou, como foi arrumado, o que falta.
 
 ## 29 de dezembro de 2026
+**ISO 0.4, Litestore, atualizações com volta e widgets**
+- A Litestore e as Atualizações são janelas do mesmo programa (`loja.rs`, `atualiza.rs`). Quem mexe nos pacotes é o `lite-pacotes`, que só roda com a senha da pessoa e recusa tirar peça do sistema.
+- Uma trava do pacman (`05-lite-copia.hook`) guarda uma versão antes de qualquer mudança, até quando a pessoa usa o terminal.
+- Testado em VM, no sistema instalado (UEFI): instalar o VLC pela loja, ver a versão guardada aparecer, clicar em "Voltar pra essa", reiniciar e conferir que o VLC sumiu. Ligar uma versão guardada pelo menu do boot. Instalar e abrir o Flatseal, do Flathub.
+- Quebrou: apps do Flathub feitos em GTK 4 abriam sem nenhuma letra quando não tem placa de vídeo. Agora o `lite-sessao` pede o desenho simples (`GSK_RENDERER=cairo`) só nesse caso.
+- Quebrou: depois de pedir pra voltar, a janela dizia que o PC já estava na versão guardada, antes de reiniciar. Arrumado.
+- Quebrou: o menu fechava sozinho se outra janela fechasse na mesma hora. Arrumado.
+- Medido na VM: 567 MB parado, instalado.
+- Decidi sozinho, dá pra mudar: os 82 apps da lista; app do Flathub instala só pra conta da pessoa; a lista de atualizações da Lite Dimension mora no release `pacotes`.
+- **Atenção:** essa lista ainda não é assinada (`TrustAll`). Ela vem por HTTPS do GitHub, então quem conseguir entrar na conta do projeto consegue mandar atualização pra todo mundo. Assinar antes da ISO pública, e deixar a conta com verificação em duas etapas.
+- Não testado: atualizar da 0.4 pra uma versão mais nova pela lista do GitHub, AUR, PC de verdade, NVIDIA, Wi-Fi, Bluetooth, dois monitores, pendrive. Os efeitos com desfoque só rodaram sem placa de vídeo, devagar.
+
 **ISO 0.3, Lite Hello instalando de verdade**
 - A janela (`apps/lite/src/hello.rs`) só junta as escolhas. Quem mexe no disco é o `lite-instala` (Python), que só existe na ISO e confere tudo de novo por conta própria.
 - Testado em VM, do começo ao fim: UEFI com disco vazio pela janela; BIOS do lado de um "Nobara" de mentira, em espaço livre. O arquivo que estava no outro sistema continuou lá.

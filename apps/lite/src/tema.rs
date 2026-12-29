@@ -88,7 +88,7 @@ scale trough, progressbar trough, levelbar trough {{ background:{off}; border:no
 scrollbar {{ background:{win}; border:none; }} scrollbar slider {{ background:{line}; border-radius:8px; border:3px solid transparent; min-width:7px; min-height:7px; }} scrollbar slider:hover {{ background:{dim}; }}
 separator, paned > separator {{ background:{line}; }} frame > border, .frame {{ border-color:{line}; box-shadow:none; }} scrolledwindow.frame, scrolledwindow frame {{ border-color:{line}; }}
 tooltip, tooltip.background {{ background:{ink}; color:{bg}; border:none; border-radius:{r}px; box-shadow:none; }} tooltip * {{ color:{bg}; background:none; }}
-infobar > revealer > box {{ background:{off}; color:{ink}; border:none; }} *:link, link, button:link {{ color:{acc}; }}
+infobar > revealer > box, infobar.info > revealer > box, infobar.warning > revealer > box, infobar.error > revealer > box, infobar.question > revealer > box {{ background:{off}; background-image:none; color:{ink}; border:none; }} *:link, link, button:link {{ color:{acc}; }}
 decoration {{ box-shadow:none; border-radius:0; border:1px solid {line}; margin:0; }}
 .thunar .standard-view .view, .thunar .sidebar, .thunar .sidebar .view {{ background-color:{win}; }} .thunar .sidebar .view:selected, .thunar .standard-view .view:selected {{ background-color:{acc}; color:{acct}; }} .thunar toolbar {{ padding:4px; }} .xfce4-panel.background {{ background:{win}; color:{ink}; }}
 "#)
@@ -129,7 +129,7 @@ fn picom(v: &Visual, leve: bool) -> String {
     let r = (v.raio as f64 * 0.87).round() as i32; let anim = v.animacoes && !leve;
     let blur = if v.blur && !leve { "blur: { method = \"dual_kawase\"; strength = 4; };\n" } else { "" };
     let an = if anim { "animations = (\n  { triggers = [\"open\", \"show\"]; preset = \"appear\"; scale = 0.9; duration = 0.18; },\n  { triggers = [\"close\", \"hide\"]; preset = \"disappear\"; scale = 0.92; duration = 0.14; },\n  { triggers = [\"geometry\"]; preset = \"geometry-change\"; duration = 0.16; }\n);\n" } else { "" };
-    format!("# Escrito pela Aparência da Lite Dimension: o que for mudado aqui é trocado na próxima vez que o visual mudar\ncorner-radius = {r};\nshadow = {};\nshadow-radius = 20;\nshadow-opacity = 0.5;\nshadow-offset-x = -20;\nshadow-offset-y = -12;\nfading = false;\nuse-damage = true;\ndetect-transient = true;\nunredir-if-possible = true;\n{blur}{an}rules = (\n  {{ match = \"window_type = 'desktop'\"; corner-radius = 0; shadow = false; blur-background = false; animations = (); }},\n  {{ match = \"window_type = 'dock'\"; shadow = false; animations = (); }},\n  {{ match = \"window_type = 'tooltip'\"; shadow = false; corner-radius = {}; blur-background = false; }},\n  {{ match = \"window_type = 'popup_menu' || window_type = 'dropdown_menu' || window_type = 'menu'\"; corner-radius = {}; }},\n  {{ match = \"fullscreen || _NET_WM_STATE@[*]:32a = '_NET_WM_STATE_MAXIMIZED_VERT'\"; corner-radius = 0; shadow = false; }}\n);\n", !leve, (r / 2).min(8), (r / 2).max(0))
+    format!("# Escrito pela Aparência da Lite Dimension: o que for mudado aqui é trocado na próxima vez que o visual mudar\ncorner-radius = {r};\nshadow = {};\nshadow-radius = 20;\nshadow-opacity = 0.5;\nshadow-offset-x = -20;\nshadow-offset-y = -12;\nfading = false;\nuse-damage = true;\ndetect-transient = true;\nunredir-if-possible = true;\n{blur}{an}rules = (\n  {{ match = \"window_type = 'desktop'\"; corner-radius = 0; shadow = false; blur-background = false; animations = (); }},\n  {{ match = \"window_type = 'dock'\"; shadow = false; animations = (); }},\n  {{ match = \"window_type = 'tooltip'\"; shadow = false; corner-radius = {}; blur-background = false; }},\n  {{ match = \"window_type = 'popup_menu' || window_type = 'dropdown_menu' || window_type = 'menu'\"; corner-radius = {}; }},\n  {{ match = \"class_i = 'lite' && fullscreen\"; blur-background = false; animations = ({{ triggers = [\"open\", \"show\"]; preset = \"appear\"; scale = 1.0; duration = 0.12; }}, {{ triggers = [\"close\", \"hide\"]; preset = \"disappear\"; scale = 1.0; duration = 0.1; }}); }},\n  {{ match = \"fullscreen || _NET_WM_STATE@[*] = '_NET_WM_STATE_MAXIMIZED_VERT'\"; corner-radius = 0; shadow = false; }}\n);\n", !leve, (r / 2).min(8), (r / 2).max(0))
 }
 
 fn xf(canal: &str, chave: &str, tipo: &str, val: &str) { let _ = Command::new("xfconf-query").args(["-c", canal, "-p", chave, "-n", "-t", tipo, "-s", val]).status(); }
@@ -156,6 +156,6 @@ pub fn aplica(v: &Visual) {
     let _ = Command::new("gsettings").args(["set", "org.gnome.desktop.interface", "color-scheme", if t.claro { "prefer-light" } else { "prefer-dark" }]).status();
     // terminal
     xf("xfce4-terminal", "/color-background", "string", &t.bg); xf("xfce4-terminal", "/color-foreground", "string", &t.ink); xf("xfce4-terminal", "/color-cursor", "string", &t.acc); xf("xfce4-terminal", "/color-cursor-use-default", "bool", "false");
-    // só mexe nos efeitos se algo deles mudou, pra tela não piscar à toa
-    if mudou { let _ = Command::new("lite-efeitos").arg("recarrega").status(); }
+    // (o picom percebe sozinho que o arquivo mudou). Ele pode perder um desenho enquanto recarrega: pede tudo de novo depois
+    if mudou { std::thread::sleep(std::time::Duration::from_millis(1200)); gtk::glib::MainContext::default().invoke(crate::mesa::redesenha) }
 }
