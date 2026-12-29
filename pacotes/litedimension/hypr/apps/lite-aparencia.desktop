@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aparência
+Comment=Cores, letras, barra, widgets, teclado e acessibilidade
+Exec=lite aparencia
+Icon=lite-aparencia
+Categories=Settings;
+Keywords=tema;cor;fonte;widget;teclado;lupa;visual;
+OnlyShowIn=XFCE;

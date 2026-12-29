@@ -1,0 +1,20 @@
+# O que liga junto com o PC. O systemd ligaria estes sozinho no primeiro boot, e aqui ninguém usa:
+# rede é com o NetworkManager, e não tem conta portátil nem container sem root.
+disable systemd-networkd.service
+disable systemd-networkd*
+disable systemd-network-generator.service
+disable systemd-homed*
+disable systemd-userdbd*
+disable systemd-nsresourced*
+disable systemd-mountfsd*
+disable NetworkManager-wait-online.service
+disable systemd-boot-update.service
+disable remote-integritysetup.target
+disable remote-veritysetup.target
+enable NetworkManager.service
+enable systemd-resolved.service
+enable systemd-timesyncd.service
+enable systemd-oomd.service
+enable bluetooth.service
+enable fstrim.timer
+enable lightdm.service

@@ -1,0 +1,20 @@
+//! Bluetooth pelo BlueZ. Sem adaptador, o botão nem aparece no painel.
+use gtk::{gio::{self, DBusCallFlags as F, DBusConnection as Con}, glib::{self, prelude::*, Variant}};
+use std::collections::HashMap;
+const BZ: &str = "org.bluez";
+#[derive(Clone, Debug)] pub struct Disp { pub nome: String, pub cam: String, pub par: bool, pub on: bool }
+type Obj = HashMap<glib::variant::ObjectPath, HashMap<String, HashMap<String, Variant>>>;
+async fn bus() -> Option<Con> { gio::bus_get_future(gio::BusType::System).await.ok() }
+/// (ligado, aparelhos), ou nada se não tem Bluetooth neste PC
+pub async fn le() -> Option<(bool, Vec<Disp>)> { if std::fs::read_dir("/sys/class/bluetooth").ok()?.next().is_none() { return None } let c = bus().await?; let r = c.call_future(Some(BZ), "/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects", None, None, F::NONE, 3000).await.ok()?; let o: Obj = r.child_value(0).get()?; let mut on = None; let mut l = vec![];
+    for (p, i) in &o { if let Some(a) = i.get("org.bluez.Adapter1") { on = Some(on.unwrap_or(false) | a.get("Powered").and_then(|v| v.get::<bool>()).unwrap_or(false)) } if let Some(d) = i.get("org.bluez.Device1") { let b = |k: &str| d.get(k).and_then(|v| v.get::<bool>()).unwrap_or(false); if let Some(n) = d.get("Name").and_then(|v| v.get::<String>()) { l.push(Disp { nome: n, cam: p.to_string(), par: b("Paired"), on: b("Connected") }) } } } l.sort_by_key(|d| (!d.on, !d.par, d.nome.to_lowercase())); on.map(|o| (o, l)) }
+async fn adaptadores(c: &Con) -> Vec<String> { c.call_future(Some(BZ), "/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects", None, None, F::NONE, 3000).await.ok().and_then(|r| r.child_value(0).get::<Obj>()).map(|o| o.into_iter().filter(|(_, i)| i.contains_key("org.bluez.Adapter1")).map(|(p, _)| p.to_string()).collect()).unwrap_or_default() }
+pub async fn poe(on: bool) { let Some(c) = bus().await else { return }; if on { let _ = gio::spawn_blocking(|| std::process::Command::new("rfkill").args(["unblock", "bluetooth"]).status()).await; } for a in adaptadores(&c).await { let _ = c.call_future(Some(BZ), &a, "org.freedesktop.DBus.Properties", "Set", Some(&("org.bluez.Adapter1", "Powered", on.to_variant()).to_variant()), None, F::NONE, 5000).await; } }
+pub async fn procura(on: bool) { let Some(c) = bus().await else { return }; for a in adaptadores(&c).await { let _ = c.call_future(Some(BZ), &a, "org.bluez.Adapter1", if on { "StartDiscovery" } else { "StopDiscovery" }, None, None, F::NONE, 5000).await; } }
+const AG: &str = "/io/github/litedimension/bt";
+/// responde às perguntas do pareamento dos aparelhos que não têm teclado (fone, controle, caixa de som)
+async fn agente(c: &Con) { let x = gio::DBusNodeInfo::for_xml("<node><interface name='org.bluez.Agent1'><method name='Release'/><method name='Cancel'/><method name='RequestAuthorization'><arg type='o' direction='in'/></method><method name='AuthorizeService'><arg type='o' direction='in'/><arg type='s' direction='in'/></method></interface></node>").unwrap(); if let Ok(id) = c.register_object(AG, &x.lookup_interface("org.bluez.Agent1").unwrap(), |_, _, _, _, _, _, i| i.return_value(None), |_, _, _, _, _| false.to_variant(), |_, _, _, _, _, _| false) { std::mem::forget(id) } let p = glib::variant::ObjectPath::try_from(AG.to_string()).unwrap(); let _ = c.call_future(Some(BZ), "/org/bluez", "org.bluez.AgentManager1", "RegisterAgent", Some(&(p, "NoInputNoOutput").to_variant()), None, F::NONE, 3000).await; }
+pub async fn conecta(d: Disp) -> Result<(), &'static str> {
+    let c = bus().await.ok_or("Sem Bluetooth")?; let m = |n: &'static str| c.call_future(Some(BZ), &d.cam, "org.bluez.Device1", n, None, None, F::NONE, 30000); if d.on { let _ = m("Disconnect").await; return Ok(()) }
+    if !d.par { agente(&c).await; m("Pair").await.map_err(|_| "Não pareou. Deixa o aparelho em modo de parear e perto do PC")?; let _ = c.call_future(Some(BZ), &d.cam, "org.freedesktop.DBus.Properties", "Set", Some(&("org.bluez.Device1", "Trusted", true.to_variant()).to_variant()), None, F::NONE, 3000).await; } m("Connect").await.map(|_| ()).map_err(|_| "Não conectou. Confere se o aparelho está ligado")
+}

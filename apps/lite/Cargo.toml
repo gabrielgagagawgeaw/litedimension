@@ -1,0 +1,23 @@
+[package]
+name = "lite"
+version = "0.2.0"
+edition = "2021"
+description = "A mesa da Lite Dimension: barra, menu, painel, widgets e aparência"
+publish = false
+
+[dependencies]
+gtk = { version = "0.18", features = ["v3_24"] }
+gdkx11 = "0.18"
+cairo-rs = { version = "0.18", features = ["png"] }
+x11rb = { version = "0.13", features = ["randr", "xinput"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+libc = "0.2"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+

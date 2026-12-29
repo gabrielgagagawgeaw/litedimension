@@ -1,13 +1,32 @@
 #!/bin/sh
-# Abre uma das mesas da Lite Dimension: "classic" (XFCE normal) ou "hypr" (o visual da Lite Dimension).
+# Abre uma das mesas da Lite Dimension: "hypr" (o visual da Lite Dimension) ou "classic" (XFCE normal).
 # Cada uma guarda as configurações dela numa pasta separada, pra mexer numa não bagunçar a outra.
-modo=${1:-hypr}
-cfg=${XDG_CONFIG_HOME:-$HOME/.config}
-mkdir -p "$cfg/xfce4-$modo"
-if [ -d "$cfg/xfce4" ] && [ ! -L "$cfg/xfce4" ]; then mv "$cfg/xfce4" "$cfg/xfce4-antigo-$(date +%s)"; fi
-ln -sfn "xfce4-$modo" "$cfg/xfce4"
-export LITE_MESA=$modo
-export XDG_CONFIG_DIRS=/etc/xdg/lite-$modo:/etc/xdg/lite:${XDG_CONFIG_DIRS:-/etc/xdg}
-export XDG_CURRENT_DESKTOP=XFCE
-export QT_QPA_PLATFORMTHEME=gtk3
-exec startxfce4
+#   lite-sessao hypr|classic          começa a sessão (é o que a tela de login chama)
+#   lite-sessao --troca hypr|classic  fecha a de agora e abre a outra, sem pedir senha de novo
+prox=${XDG_RUNTIME_DIR:-/tmp}/lite-proxima
+existe() { [ -f "/usr/share/xsessions/lite-$1.desktop" ]; }
+if [ "$1" = --troca ]; then
+  existe "$2" || { echo "não conheço a mesa '$2'"; exit 1; }
+  echo "$2" > "$prox"; printf '[Desktop]\nSession=lite-%s\n' "$2" > "$HOME/.dmrc"
+  exec xfce4-session-logout --logout --fast
+fi
+modo=${1:-hypr}; existe "$modo" || modo=hypr
+cfg=${XDG_CONFIG_HOME:-$HOME/.config}; base=${XDG_CONFIG_DIRS:-/etc/xdg}; rm -f "$prox"
+export XDG_CURRENT_DESKTOP=XFCE QT_QPA_PLATFORMTHEME=gtk3
+while :; do
+  mkdir -p "$cfg/xfce4-$modo"
+  if [ -d "$cfg/xfce4" ] && [ ! -L "$cfg/xfce4" ]; then mv "$cfg/xfce4" "$cfg/xfce4-antigo-$(date +%s)"; fi
+  ln -sfn "xfce4-$modo" "$cfg/xfce4"
+  export LITE_MESA=$modo XDG_CONFIG_DIRS=/etc/xdg/lite-$modo:/etc/xdg/lite:$base
+  # o xfconf é chamado pelo D-Bus: ele precisa saber de qual mesa ler
+  pkill -u "$(id -u)" -x xfconfd 2>/dev/null
+  dbus-update-activation-environment --systemd LITE_MESA XDG_CONFIG_DIRS XDG_CURRENT_DESKTOP QT_QPA_PLATFORMTHEME 2>/dev/null
+  # primeira vez: deixa cores, ícones e bordas prontos antes de qualquer janela aparecer
+  [ "$modo" = hypr ] && [ ! -d "${XDG_DATA_HOME:-$HOME/.local/share}/themes/Lite-A" ] && [ ! -d "${XDG_DATA_HOME:-$HOME/.local/share}/themes/Lite-B" ] && LITE_EFEITOS=0 lite tema
+  startxfce4
+  # a mesa não é "cliente" da sessão do XFCE, então não fecha sozinha
+  pkill -u "$(id -u)" -x lite-mesa 2>/dev/null; pkill -u "$(id -u)" -x lite 2>/dev/null
+  [ -s "$prox" ] || break
+  modo=$(cat "$prox"); rm -f "$prox"; existe "$modo" || break
+  pkill -u "$(id -u)" -x picom 2>/dev/null; sleep 1
+done

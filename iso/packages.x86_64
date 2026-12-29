@@ -44,3 +44,8 @@ open-vm-tools
 # --- a Lite Dimension (pacotes da pasta "pacotes")
 lite-base
 lite-desktop
+
+# acessibilidade: na ISO, pra dar pra instalar com ela
+onboard
+orca
+espeak-ng

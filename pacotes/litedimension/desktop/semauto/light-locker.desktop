@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Bloqueio de tela
+Comment=Na ISO de teste não sobe: lá não tem senha
+Exec=/bin/sh -c 'test -d /run/archiso || exec light-locker --lock-on-suspend --lock-after-screensaver=0'
+OnlyShowIn=XFCE;

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=HyprXFCE
+Comment=O visual da Lite Dimension, feito no XFCE
+Exec=/usr/bin/lite-sessao hypr
+Type=Application
+DesktopNames=XFCE

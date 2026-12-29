@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-keyboard-shortcuts" version="1.0">
+  <property name="commands" type="empty">
+    <property name="default" type="empty">
+    </property>
+    <property name="custom" type="empty">
+      <property name="<Super>Return" type="string" value="exo-open --launch TerminalEmulator"/>
+      <property name="<Super>t" type="string" value="exo-open --launch TerminalEmulator"/>
+      <property name="<Super>e" type="string" value="thunar"/>
+      <property name="<Super>w" type="string" value="lite wallpapers"/>
+      <property name="<Super>a" type="string" value="lite painel"/>
+      <property name="<Super>i" type="string" value="lite aparencia"/>
+      <property name="<Super>g" type="string" value="lite jogo"/>
+      <property name="<Super>l" type="string" value="lite trava"/>
+      <property name="<Super>r" type="string" value="lite menu"/>
+      <property name="<Super>space" type="string" value="lite menu"/>
+      <property name="<Alt>F2" type="string" value="lite menu"/>
+      <property name="<Super>Escape" type="string" value="lite energia"/>
+      <property name="<Super>b" type="string" value="exo-open --launch WebBrowser"/>
+      <property name="Print" type="string" value="lite print"/>
+      <property name="<Shift>Print" type="string" value="lite print tela"/>
+      <property name="<Alt>Print" type="string" value="lite print janela"/>
+      <property name="<Super><Shift>s" type="string" value="lite print"/>
+      <property name="XF86AudioRaiseVolume" type="string" value="lite som +5"/>
+      <property name="XF86AudioLowerVolume" type="string" value="lite som -5"/>
+      <property name="XF86AudioMute" type="string" value="lite som mudo"/>
+      <property name="XF86AudioPlay" type="string" value="lite toca PlayPause"/>
+      <property name="XF86AudioNext" type="string" value="lite toca Next"/>
+      <property name="XF86AudioPrev" type="string" value="lite toca Previous"/>
+      <property name="XF86AudioStop" type="string" value="lite toca Stop"/>
+      <property name="XF86MonBrightnessUp" type="string" value="lite brilho +10"/>
+      <property name="XF86MonBrightnessDown" type="string" value="lite brilho -10"/>
+      <property name="XF86Calculator" type="string" value="lite menu"/>
+      <property name="XF86HomePage" type="string" value="exo-open --launch WebBrowser"/>
+      <property name="XF86Explorer" type="string" value="thunar"/>
+      <property name="<Primary><Shift>Escape" type="string" value="xfce4-taskmanager"/>
+      <property name="<Primary><Alt>t" type="string" value="exo-open --launch TerminalEmulator"/>
+      <property name="<Primary><Alt>Delete" type="string" value="lite energia"/>
+      <property name="override" type="bool" value="true"/>
+    </property>
+  </property>
+  <property name="xfwm4" type="empty">
+    <property name="default" type="empty">
+    </property>
+    <property name="custom" type="empty">
+      <property name="<Super>q" type="string" value="close_window_key"/>
+      <property name="<Alt>F4" type="string" value="close_window_key"/>
+      <property name="<Super>f" type="string" value="fullscreen_key"/>
+      <property name="<Super>m" type="string" value="maximize_window_key"/>
+      <property name="<Super>Up" type="string" value="maximize_window_key"/>
+      <property name="<Super>Down" type="string" value="hide_window_key"/>
+      <property name="<Super>Left" type="string" value="tile_left_key"/>
+      <property name="<Super>Right" type="string" value="tile_right_key"/>
+      <property name="<Super><Shift>Up" type="string" value="tile_up_key"/>
+      <property name="<Super><Shift>Down" type="string" value="tile_down_key"/>
+      <property name="<Super>d" type="string" value="show_desktop_key"/>
+      <property name="<Alt>Tab" type="string" value="cycle_windows_key"/>
+      <property name="<Alt><Shift>Tab" type="string" value="cycle_reverse_windows_key"/>
+      <property name="<Super>Tab" type="string" value="switch_window_key"/>
+      <property name="<Super><Primary>Left" type="string" value="left_workspace_key"/>
+      <property name="<Super><Primary>Right" type="string" value="right_workspace_key"/>
+      <property name="<Alt>space" type="string" value="popup_menu_key"/>
+      <property name="<Super>p" type="string" value="above_key"/>
+      <property name="Escape" type="string" value="cancel_key"/>
+      <property name="Up" type="string" value="up_key"/>
+      <property name="Down" type="string" value="down_key"/>
+      <property name="Left" type="string" value="left_key"/>
+      <property name="Right" type="string" value="right_key"/>
+      <property name="<Super>1" type="string" value="workspace_1_key"/>
+      <property name="<Super><Shift>1" type="string" value="move_window_workspace_1_key"/>
+      <property name="<Super>2" type="string" value="workspace_2_key"/>
+      <property name="<Super><Shift>2" type="string" value="move_window_workspace_2_key"/>
+      <property name="<Super>3" type="string" value="workspace_3_key"/>
+      <property name="<Super><Shift>3" type="string" value="move_window_workspace_3_key"/>
+      <property name="<Super>4" type="string" value="workspace_4_key"/>
+      <property name="<Super><Shift>4" type="string" value="move_window_workspace_4_key"/>
+      <property name="<Super>5" type="string" value="workspace_5_key"/>
+      <property name="<Super><Shift>5" type="string" value="move_window_workspace_5_key"/>
+      <property name="<Super>6" type="string" value="workspace_6_key"/>
+      <property name="<Super><Shift>6" type="string" value="move_window_workspace_6_key"/>
+      <property name="<Super>7" type="string" value="workspace_7_key"/>
+      <property name="<Super><Shift>7" type="string" value="move_window_workspace_7_key"/>
+      <property name="<Super>8" type="string" value="workspace_8_key"/>
+      <property name="<Super><Shift>8" type="string" value="move_window_workspace_8_key"/>
+      <property name="<Super>9" type="string" value="workspace_9_key"/>
+      <property name="<Super><Shift>9" type="string" value="move_window_workspace_9_key"/>
+      <property name="<Super><Shift>exclam" type="string" value="move_window_workspace_1_key"/>
+      <property name="<Super><Shift>at" type="string" value="move_window_workspace_2_key"/>
+      <property name="<Super><Shift>numbersign" type="string" value="move_window_workspace_3_key"/>
+      <property name="<Super><Shift>dollar" type="string" value="move_window_workspace_4_key"/>
+      <property name="<Super><Shift>percent" type="string" value="move_window_workspace_5_key"/>
+      <property name="override" type="bool" value="true"/>
+    </property>
+  </property>
+  <property name="providers" type="array">
+    <value type="string" value="commands"/>
+    <value type="string" value="xfwm4"/>
+  </property>
+</channel>

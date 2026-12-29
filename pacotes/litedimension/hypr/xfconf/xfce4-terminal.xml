@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<channel name="xfce4-terminal" version="1.0">
+  <property name="misc-menubar-default" type="bool" value="false"/>
+  <property name="misc-borders-default" type="bool" value="true"/>
+  <property name="scrolling-bar" type="string" value="TERMINAL_SCROLLBAR_NONE"/>
+  <property name="scrolling-lines" type="int" value="10000"/>
+  <property name="font-use-system" type="bool" value="true"/>
+  <property name="color-foreground" type="string" value="#f2f2f2"/>
+  <property name="color-background" type="string" value="#0a0a0a"/>
+  <property name="color-cursor" type="string" value="#f2f2f2"/>
+  <property name="color-cursor-use-default" type="bool" value="false"/>
+  <property name="color-palette" type="string" value="#1b1b1f;#ff6b6b;#7fd69a;#ffd23f;#5cc8ff;#cf7bff;#6fe0d0;#d0d0d0;#6a6a72;#ff8a80;#a5e8b8;#ffe27a;#9adcff;#e0a8ff;#a2f0e6;#ffffff"/>
+  <property name="misc-default-geometry" type="string" value="88x24"/>
+  <property name="misc-cursor-blinks" type="bool" value="true"/>
+  <property name="misc-confirm-close" type="bool" value="true"/>
+  <property name="title-initial" type="string" value="Terminal"/>
+  <property name="title-mode" type="string" value="TERMINAL_TITLE_HIDE"/>
+  <property name="misc-show-unsafe-paste-dialog" type="bool" value="true"/>
+</channel>

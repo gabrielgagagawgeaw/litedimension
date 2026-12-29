@@ -1,0 +1,31 @@
+# arquivo: nomes que os programas pedem
+hello: lite-fix io.github.litedimension.Hello
+nav: lunarfix
+store: io.github.litedimension.Loja
+atu: io.github.litedimension.Atualiza system-software-update software-update-available
+term: org.xfce.terminal utilities-terminal xfce4-terminal org.xfce.terminalemulator terminal
+arq: org.xfce.thunar Thunar thunar system-file-manager org.xfce.filemanager
+conf: org.xfce.settings.manager preferences-system preferences-desktop org.xfce.settings.editor xfce4-settings-manager applications-system
+cz: lite-aparencia org.xfce.settings.appearance preferences-desktop-theme
+papel: lite-wallpapers preferences-desktop-wallpaper org.xfce.xfdesktop
+tela: org.xfce.settings.display video-display preferences-desktop-display
+task: org.xfce.taskmanager utilities-system-monitor
+print: org.xfce.screenshooter applets-screenshooter accessories-screenshot
+keys: org.xfce.settings.keyboard preferences-desktop-keyboard input-keyboard
+pad: org.xfce.mousepad accessories-text-editor litepad
+calc: accessories-calculator org.gnome.Calculator
+fone: phone
+jogos: applications-games
+cam: org.xfce.ristretto camera-photo org.xfce.parole
+pasta: folder inode-directory folder-documents folder-download folder-music folder-pictures folder-videos folder-publicshare folder-templates user-desktop folder-open
+pc: computer user-home
+lixo: user-trash user-trash-full
+doc: text-x-generic x-office-document text-plain
+mus: audio-x-generic
+fontes: preferences-desktop-font font-x-generic
+emo: face-smile
+cod: text-x-script applications-development
+toca: org.pulseaudio.pavucontrol multimedia-volume-control multimedia-player applications-multimedia
+tempo: weather-few-clouds
+cut: litecut
+art: liteart applications-graphics

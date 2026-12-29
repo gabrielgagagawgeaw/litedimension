@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Wallpapers
+Comment=Galeria de wallpapers
+Exec=lite wallpapers
+Icon=lite-wallpapers
+Categories=Settings;
+Keywords=papel de parede;fundo;imagem;
+OnlyShowIn=XFCE;

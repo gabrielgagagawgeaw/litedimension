@@ -1,0 +1,8 @@
+#!/bin/sh
+# Mostra a logo e um resumo do PC no terminal
+. /etc/os-release; m=$(awk '/MemTotal/{t=$2}/MemAvailable/{a=$2}END{printf "%d MB de %.1f GB",(t-a)/1024,t/1048576}' /proc/meminfo)
+cpu=$(sed -n 's/^model name[^:]*: *//p' /proc/cpuinfo | head -1 | sed 's/([RT]M*)//g;s/ CPU.*//;s/ [0-9]*-Core.*//;s/ Processor.*//')
+case $LITE_MESA in classic) v="Classic XFCE" ;; hypr) v=HyprXFCE ;; *) v=${XDG_CURRENT_DESKTOP:-terminal} ;; esac
+s=$(awk '{d=int($1/86400);h=int($1%86400/3600);m=int($1%3600/60);if(d)printf "%d d ",d;if(h)printf "%d h ",h;printf "%d min",m}' /proc/uptime)
+{ echo; echo "$PRETTY_NAME"; echo "base: Arch, kernel $(uname -r | cut -d- -f1)"; echo "mesa: $v"; echo "cpu: $cpu"; echo "RAM: $m"; echo "ligado há: $s"; echo "pacotes: $(ls /var/lib/pacman/local 2>/dev/null | wc -l)"; } | paste -d'~' /usr/share/litedimension/logo.txt - | sed 's/~/   /'
+echo

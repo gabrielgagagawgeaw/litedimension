@@ -1,14 +1,22 @@
 # Pacotes da Lite Dimension. Montar com: ferramentas/montar.sh
 pkgbase=litedimension
 pkgname=(lite-base lite-desktop)
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 arch=(x86_64)
 url="https://github.com/gabrielgagagawgeaw/litedimension"
 license=(custom)
-options=(!debug)
+options=(!debug !lto)
+makedepends=(rust gtk3)
 _r="$startdir/../.."
 _p="$startdir"
+
+build() {
+  cd "$_r/apps/lite"
+  export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$srcdir/alvo}" CARGO_HOME="${CARGO_HOME:-$srcdir/cargo}"
+  cargo build --release --locked
+  cp "$CARGO_TARGET_DIR/release/lite" "$srcdir/lite"
+}
 
 package_lite-base() {
   pkgdesc="Base da Lite Dimension: rede, memória, discos e serviços"
@@ -24,27 +32,41 @@ package_lite-base() {
   install -Dm644 "$b/nm/90-lite.conf" "$d/NetworkManager/conf.d/90-lite.conf"
   install -Dm644 "$b/udev/60-lite-discos.rules" "$d/udev/rules.d/60-lite-discos.rules"
   for x in system user journald; do install -Dm644 "$b/systemd/$x.conf.d/90-lite.conf" "$d/systemd/$x.conf.d/90-lite.conf"; done
+  install -Dm644 "$b/preset/10-lite.preset" "$d/systemd/system-preset/10-lite.preset"
   install -Dm644 "$b/os-release" "$pkgdir/usr/share/litedimension/os-release"
   install -Dm644 "$b/hooks/90-lite-os-release.hook" "$pkgdir/usr/share/libalpm/hooks/90-lite-os-release.hook"
 }
 
 package_lite-desktop() {
-  pkgdesc="Mesa da Lite Dimension em cima do XFCE"
-  depends=(lite-base xfce4-session xfwm4 xfce4-settings xfdesktop xfce4-panel xfce4-terminal xfce4-notifyd
-    xfce4-pulseaudio-plugin xfce4-whiskermenu-plugin xfce4-power-manager xfce4-screenshooter pavucontrol
-    thunar thunar-volman thunar-archive-plugin tumbler gvfs gvfs-mtp xarchiver network-manager-applet polkit-gnome
-    xdg-user-dirs xdg-desktop-portal-gtk adwaita-icon-theme gnome-themes-extra noto-fonts noto-fonts-emoji librsvg picom mesa-utils)
-  local s="$pkgdir/usr/share" t="$_p/desktop"
-  install -Dm755 -t "$pkgdir/usr/bin" "$t"/bin/*
+  pkgdesc="Mesas da Lite Dimension em cima do XFCE: HyprXFCE e Classic XFCE"
+  depends=(lite-base gtk3 xfce4-session xfwm4 xfce4-settings xfdesktop xfce4-panel xfce4-terminal xfce4-notifyd
+    xfce4-pulseaudio-plugin xfce4-whiskermenu-plugin xfce4-power-manager xfce4-screenshooter xfce4-taskmanager pavucontrol
+    thunar thunar-volman thunar-archive-plugin tumbler gvfs gvfs-mtp xarchiver mousepad ristretto light-locker libnotify
+    network-manager-applet nm-connection-editor polkit-gnome xdg-user-dirs xdg-utils xdg-desktop-portal-gtk
+    adwaita-icon-theme gnome-themes-extra librsvg picom mesa-utils
+    noto-fonts noto-fonts-emoji inter-font ttf-nunito ttf-atkinson-hyperlegible)
+  optdepends=("onboard: teclado na tela" "orca: leitor de tela")
+  local s="$pkgdir/usr/share" t="$_p/desktop" h="$_p/hypr" c=xfce4/xfconf/xfce-perchannel-xml
+  install -Dm755 -t "$pkgdir/usr/bin" "$t"/bin/* "$srcdir/lite"
   install -Dm644 -t "$s/xsessions" "$t"/sessoes/*.desktop
-  install -Dm644 -t "$pkgdir/etc/xdg/lite/xfce4/xfconf/xfce-perchannel-xml" "$t"/xdg/xfce4/xfconf/xfce-perchannel-xml/*.xml
+  install -Dm644 -t "$s/applications" "$h"/apps/*.desktop
+  # o que vale pras duas mesas, e o que é só da HyprXFCE
+  install -Dm644 -t "$pkgdir/etc/xdg/lite/$c" "$t"/xdg/$c/*.xml
+  install -Dm644 -t "$pkgdir/etc/xdg/lite-hypr/$c" "$h"/xfconf/*.xml
   install -Dm644 -t "$pkgdir/etc/xdg/autostart" "$t"/autostart/*.desktop
   # estes têm o mesmo nome dos originais e vêm antes deles na fila: é assim que se troca sem brigar com o pacote dos outros
   install -Dm644 -t "$pkgdir/etc/xdg/lite/autostart" "$t"/semauto/*.desktop
+  install -Dm644 -t "$pkgdir/etc/xdg/lite-hypr/autostart" "$h"/autostart/*.desktop
   install -Dm644 -t "$s/litedimension/picom" "$t"/picom/*.conf
   install -Dm644 -t "$s/X11/xorg.conf.d" "$t"/xorg/*.conf
-  install -Dm644 "$t/lightdm/lightdm-gtk-greeter.conf" "$pkgdir/usr/share/litedimension/lightdm-gtk-greeter.conf"
-  install -Dm644 -t "$s/backgrounds/litedimension" "$_r"/arte/wallpapers/*.{png,jpg}
+  install -Dm644 "$t/lightdm/lightdm-gtk-greeter.conf" "$s/lightdm/lightdm-gtk-greeter.conf.d/50-lite.conf"
+  install -Dm644 "$h/skel/bashrc" "$s/litedimension/bashrc"
+  install -Dm644 "$t/logo.txt" "$s/litedimension/logo.txt"
+  install -Dm644 -t "$s/litedimension/fix" "$_r"/arte/fix/*.png
+  install -Dm644 -t "$s/backgrounds/litedimension" "$_r"/arte/wallpapers/*.{png,jpg,json}
   install -Dm644 -t "$s/fonts/litedimension" "$_r"/arte/fontes/*.ttf
   install -Dm644 -t "$s/licenses/lite-desktop" "$_r"/arte/fontes/*LICENSE.txt
+  install -Dm644 "$_r/arte/logo/litedimension.svg" "$s/icons/hicolor/scalable/apps/litedimension.svg"
+  sh "$_r/arte/icones/monta.sh" "$s/icons"
+  "$srcdir/lite" tema-em "$s"
 }

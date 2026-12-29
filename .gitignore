@@ -2,3 +2,4 @@ dev/
 *.iso
 *.pkg.tar.zst
 /apps/target/
+__pycache__/

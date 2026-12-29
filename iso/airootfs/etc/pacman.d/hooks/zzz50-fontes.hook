@@ -1,0 +1,11 @@
+# Só na montagem da ISO: refaz a lista de fontes no fim. A ISO deixa todas as datas iguais,
+# e aí a lista feita no começo (com quase nada dentro) parecia estar em dia.
+[Trigger]
+Operation = Install
+Type = Package
+Target = lite-desktop
+
+[Action]
+Description = Refazendo a lista de fontes...
+When = PostTransaction
+Exec = /usr/bin/fc-cache -rf
