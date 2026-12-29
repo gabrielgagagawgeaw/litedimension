@@ -19,7 +19,7 @@ jobs:
         run: |
           pacman -Syu --noconfirm --needed git github-cli archiso base-devel rust gtk3 librsvg grub qemu-system-x86 qemu-hw-display-virtio-gpu edk2-ovmf python >/dev/null
           chmod 666 /dev/kvm 2>/dev/null || true
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Montar
         run: |
           sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' /etc/pacman.conf && pacman -Sy
