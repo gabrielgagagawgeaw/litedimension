@@ -1,0 +1,8 @@
+liga() { for s in "$@"; do systemctl enable "$s" >/dev/null 2>&1 || echo "aviso: não liguei $s"; done; }
+post_install() {
+  liga NetworkManager.service systemd-resolved.service systemd-timesyncd.service bluetooth.service fstrim.timer lightdm.service systemd-oomd.service
+  # espera de rede só atrasa o boot num PC de mesa
+  systemctl disable NetworkManager-wait-online.service >/dev/null 2>&1 || true
+  # serviço de containers sem root: gasta CPU no boot e ninguém usa aqui
+  systemctl mask systemd-nsresourced.socket systemd-nsresourced.service >/dev/null 2>&1 || true
+}

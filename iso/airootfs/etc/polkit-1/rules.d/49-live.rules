@@ -1,0 +1,4 @@
+// Só na ISO: a conta "lite" faz tudo sem senha. O instalador apaga este arquivo.
+polkit.addRule(function(action, subject) {
+    if (subject.user == "lite" && subject.local) return polkit.Result.YES;
+});

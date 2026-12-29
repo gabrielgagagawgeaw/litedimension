@@ -1,0 +1,412 @@
+{
+ "desenhos": {
+  "cabana": {
+   "nome": "Cabana",
+   "ext": "jpg",
+   "bg": "#0b1220",
+   "acc": "#ffb454",
+   "font": "nunito",
+   "sty": "limpo",
+   "raio": 20
+  },
+  "pico": {
+   "nome": "Pico",
+   "ext": "jpg",
+   "bg": "#1a1226",
+   "acc": "#ff9f7a",
+   "font": "grotesk",
+   "sty": "limpo",
+   "raio": 18
+  },
+  "bosque": {
+   "nome": "Bosque",
+   "ext": "jpg",
+   "bg": "#0a1715",
+   "acc": "#a8e6b4",
+   "font": "inter",
+   "sty": "limpo",
+   "raio": 18
+  },
+  "farol": {
+   "nome": "Farol",
+   "ext": "jpg",
+   "bg": "#10122a",
+   "acc": "#ffd97a",
+   "font": "grotesk",
+   "sty": "limpo",
+   "raio": 16
+  },
+  "cerejeira": {
+   "nome": "Cerejeira",
+   "ext": "jpg",
+   "bg": "#fdeef1",
+   "acc": "#b8326a",
+   "font": "nunito",
+   "sty": "limpo",
+   "raio": 26
+  },
+  "canion": {
+   "nome": "Cânion",
+   "ext": "jpg",
+   "bg": "#1c0e10",
+   "acc": "#ff9a5c",
+   "font": "grotesk",
+   "sty": "limpo",
+   "raio": 14
+  },
+  "neon": {
+   "nome": "Neon",
+   "ext": "jpg",
+   "bg": "#0d0a1e",
+   "acc": "#ff6fb0",
+   "font": "plex",
+   "sty": "limpo",
+   "raio": 10
+  },
+  "telhados": {
+   "nome": "Telhados",
+   "ext": "jpg",
+   "bg": "#1a1228",
+   "acc": "#ffb78a",
+   "font": "inter",
+   "sty": "limpo",
+   "raio": 16
+  },
+  "ponte": {
+   "nome": "Ponte",
+   "ext": "jpg",
+   "bg": "#eef1f1",
+   "acc": "#b83c26",
+   "font": "inter",
+   "sty": "limpo",
+   "raio": 18
+  },
+  "vila": {
+   "nome": "Vila",
+   "ext": "png",
+   "bg": "#141a30",
+   "acc": "#ffd76b",
+   "font": "pixel",
+   "sty": "pixel",
+   "raio": 6
+  },
+  "castelo": {
+   "nome": "Castelo",
+   "ext": "png",
+   "bg": "#17305a",
+   "acc": "#ffe27a",
+   "font": "pixel",
+   "sty": "pixel",
+   "raio": 6
+  },
+  "caverna": {
+   "nome": "Caverna",
+   "ext": "png",
+   "bg": "#0a1020",
+   "acc": "#6ff0e0",
+   "font": "pixel",
+   "sty": "pixel",
+   "raio": 6
+  },
+  "orbita": {
+   "nome": "Órbita",
+   "ext": "png",
+   "bg": "#130c26",
+   "acc": "#ffab7a",
+   "font": "pixel",
+   "sty": "pixel",
+   "raio": 6
+  },
+  "estrada": {
+   "nome": "Estrada",
+   "ext": "png",
+   "bg": "#170a30",
+   "acc": "#ff7fb8",
+   "font": "pixel",
+   "sty": "pixel",
+   "raio": 6
+  },
+  "dunas": {
+   "nome": "Dunas",
+   "ext": "png",
+   "bg": "#0a0a0a",
+   "acc": "#f2f2f2",
+   "font": "geist",
+   "sty": "pixel",
+   "raio": 16
+  },
+  "mar": {
+   "nome": "Mar",
+   "ext": "png",
+   "bg": "#0a0a0a",
+   "acc": "#f2f2f2",
+   "font": "geist",
+   "sty": "pixel",
+   "raio": 16
+  },
+  "montes": {
+   "nome": "Montanhas",
+   "ext": "png",
+   "bg": "#0a0a0a",
+   "acc": "#f2f2f2",
+   "font": "geist",
+   "sty": "pixel",
+   "raio": 16
+  },
+  "floresta": {
+   "nome": "Floresta",
+   "ext": "png",
+   "bg": "#0a0a0a",
+   "acc": "#f2f2f2",
+   "font": "geist",
+   "sty": "pixel",
+   "raio": 16
+  },
+  "anel": {
+   "nome": "Planeta",
+   "ext": "png",
+   "bg": "#0a0a0a",
+   "acc": "#f2f2f2",
+   "font": "geist",
+   "sty": "pixel",
+   "raio": 16
+  },
+  "linhas": {
+   "nome": "Relevo",
+   "ext": "png",
+   "bg": "#0a0a0a",
+   "acc": "#f2f2f2",
+   "font": "geist",
+   "sty": "pixel",
+   "raio": 16
+  },
+  "cubo": {
+   "nome": "Cubo",
+   "ext": "png",
+   "bg": "#0a0a0a",
+   "acc": "#f2f2f2",
+   "font": "geist",
+   "sty": "pixel",
+   "raio": 16
+  },
+  "luar": {
+   "nome": "Luar do Fix",
+   "ext": "png",
+   "bg": "#0a0a0a",
+   "acc": "#f2f2f2",
+   "font": "geist",
+   "sty": "pixel",
+   "raio": 16
+  }
+ },
+ "fotos": {
+  "montreal": {
+   "nome": "Montreal",
+   "autor": "Marc-Olivier Jodoin",
+   "link": "https://commons.wikimedia.org/wiki/File:Skyline_of_Montreal.jpg",
+   "v": [
+    "#1a1030",
+    "#ffa27a",
+    "grotesk",
+    "limpo",
+    16
+   ],
+   "tipo": null
+  },
+  "hongkong": {
+   "nome": "Hong Kong",
+   "autor": "Timon Studler",
+   "link": "https://commons.wikimedia.org/wiki/File:Hongkong_(Unsplash).jpg",
+   "v": [
+    "#0c1528",
+    "#ffc46b",
+    "inter",
+    "limpo",
+    14
+   ],
+   "tipo": null
+  },
+  "lago": {
+   "nome": "Lago",
+   "autor": "Braxton Stuntz",
+   "link": "https://commons.wikimedia.org/wiki/File:Ripples_on_a_mountain_lake_(Unsplash).jpg",
+   "v": [
+    "#141619",
+    "#f0a184",
+    "inter",
+    "limpo",
+    18
+   ],
+   "tipo": null
+  },
+  "cachoeira": {
+   "nome": "Cachoeira",
+   "autor": "Robert Lukeman",
+   "link": "https://commons.wikimedia.org/wiki/File:Idyllic_landscape_with_a_waterfall_(Unsplash).jpg",
+   "v": [
+    "#12190f",
+    "#f2a3c4",
+    "nunito",
+    "limpo",
+    20
+   ],
+   "tipo": null
+  },
+  "baloes": {
+   "nome": "Balões",
+   "autor": "Daniela Cuevas",
+   "link": "https://commons.wikimedia.org/wiki/File:Hot_air_balloons.jpg",
+   "v": [
+    "#fbeedd",
+    "#a8481c",
+    "nunito",
+    "limpo",
+    24
+   ],
+   "tipo": null
+  },
+  "arvore": {
+   "nome": "Árvore",
+   "autor": "Paul Morris",
+   "link": "https://commons.wikimedia.org/wiki/File:A_lonely_tree_in_the_field_(Unsplash).jpg",
+   "v": [
+    "#141414",
+    "#ff9a4d",
+    "grotesk",
+    "limpo",
+    14
+   ],
+   "tipo": null
+  },
+  "mata": {
+   "nome": "Mata colorida",
+   "autor": "Aaron Burden",
+   "link": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_a_forest_road_(Unsplash).jpg",
+   "v": [
+    "#17190f",
+    "#ffb03a",
+    "nunito",
+    "limpo",
+    20
+   ],
+   "tipo": null
+  },
+  "outono": {
+   "nome": "Outono",
+   "autor": "Sebastian Unrau",
+   "link": "https://commons.wikimedia.org/wiki/File:Bad_Pyrmont,_Deutschland_(Unsplash_CoD2Q92UaEg).jpg",
+   "v": [
+    "#fbf1ec",
+    "#a3352a",
+    "nunito",
+    "limpo",
+    22
+   ],
+   "tipo": null
+  },
+  "violeta": {
+   "nome": "Violeta",
+   "autor": "Mario Putra",
+   "link": "https://commons.wikimedia.org/wiki/File:Purple_shoreline_sunset._(Unsplash).jpg",
+   "v": [
+    "#fbf0fa",
+    "#5c2a68",
+    "inter",
+    "limpo",
+    18
+   ],
+   "tipo": null
+  },
+  "nuvens": {
+   "nome": "Mar de nuvens",
+   "autor": "Joshua Sortino",
+   "link": "https://commons.wikimedia.org/wiki/File:Sunset_beyond_the_fog_(Unsplash).jpg",
+   "v": [
+    "#f6f0e8",
+    "#5b4a34",
+    "grotesk",
+    "limpo",
+    18
+   ],
+   "tipo": null
+  },
+  "bruma": {
+   "nome": "Bruma",
+   "autor": "Dustin Scarpitti",
+   "link": "https://commons.wikimedia.org/wiki/File:Majestic_mountain_by_the_lake_(Unsplash).jpg",
+   "v": [
+    "#eef1f3",
+    "#2f5563",
+    "inter",
+    "limpo",
+    18
+   ],
+   "tipo": null
+  },
+  "manhattan": {
+   "nome": "Manhattan",
+   "autor": "Michael Discenza",
+   "link": "https://commons.wikimedia.org/wiki/File:Skyline_of_Manhattan.jpg",
+   "v": [
+    "#1d120c",
+    "#ffeccf",
+    "grotesk",
+    "limpo",
+    12
+   ],
+   "tipo": null
+  },
+  "chicago": {
+   "nome": "Chicago",
+   "autor": "Fineas Anton",
+   "link": "https://commons.wikimedia.org/wiki/File:Chicago_Skyline_(Unsplash).jpg",
+   "v": [
+    "#101816",
+    "#e6b9a6",
+    "inter",
+    "limpo",
+    12
+   ],
+   "tipo": null
+  },
+  "viaduto": {
+   "nome": "Viaduto",
+   "autor": "Denys Nevozhai",
+   "link": "https://commons.wikimedia.org/wiki/File:Cityscape_and_interchange_(Unsplash).jpg",
+   "v": [
+    "#120a26",
+    "#c08bff",
+    "plex",
+    "limpo",
+    10
+   ],
+   "tipo": null
+  },
+  "neve": {
+   "nome": "Neve",
+   "autor": "Jérôme Prax",
+   "link": "https://commons.wikimedia.org/wiki/File:Night_view_of_snow_covered_Val-d%27ls%C3%A8re_(Unsplash).jpg",
+   "v": [
+    "#0b0b0b",
+    "#f2f2f2",
+    "inter",
+    "limpo",
+    14
+   ],
+   "tipo": null
+  },
+  "noite": {
+   "nome": "Cidade acesa",
+   "autor": "Vita Vilcina",
+   "link": "https://commons.wikimedia.org/wiki/File:City_of_stars_(Unsplash).jpg",
+   "v": [
+    "#080808",
+    "#f2f2f2",
+    "plex",
+    "limpo",
+    10
+   ],
+   "tipo": null
+  }
+ }
+}

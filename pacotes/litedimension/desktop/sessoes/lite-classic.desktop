@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Classic XFCE
+Comment=O XFCE normal, com painel e menu tradicionais
+Exec=/usr/bin/lite-sessao classic
+Type=Application
+DesktopNames=XFCE

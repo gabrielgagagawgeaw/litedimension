@@ -1,0 +1,46 @@
+# --- base e boot
+base
+linux-lts
+mkinitcpio
+mkinitcpio-archiso
+amd-ucode
+intel-ucode
+grub
+efibootmgr
+os-prober
+syslinux
+memtest86+
+memtest86+-efi
+
+# --- firmware (o "linux-firmware" inteiro traz coisa de servidor, então vai por marca)
+linux-firmware-amdgpu
+linux-firmware-radeon
+linux-firmware-nvidia
+linux-firmware-intel
+linux-firmware-realtek
+linux-firmware-mediatek
+linux-firmware-atheros
+linux-firmware-broadcom
+linux-firmware-cirrus
+linux-firmware-other
+sof-firmware
+
+# --- discos e instalação
+arch-install-scripts
+btrfs-progs
+dosfstools
+e2fsprogs
+ntfs-3g
+parted
+gptfdisk
+rsync
+
+# --- pra funcionar bem dentro de uma VM
+qemu-guest-agent
+spice-vdagent
+virtualbox-guest-utils
+open-vm-tools
+
+# --- a Lite Dimension (pacotes da pasta "pacotes")
+lite-base
+lite-desktop

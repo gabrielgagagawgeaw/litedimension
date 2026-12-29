@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Efeitos da Lite Dimension
+Exec=lite-efeitos liga
+NoDisplay=true
+OnlyShowIn=XFCE;

@@ -1,0 +1,50 @@
+# Pacotes da Lite Dimension. Montar com: ferramentas/montar.sh
+pkgbase=litedimension
+pkgname=(lite-base lite-desktop)
+pkgver=0.1.0
+pkgrel=1
+arch=(x86_64)
+url="https://github.com/gabrielgagagawgeaw/litedimension"
+license=(custom)
+options=(!debug)
+_r="$startdir/../.."
+_p="$startdir"
+
+package_lite-base() {
+  pkgdesc="Base da Lite Dimension: rede, memória, discos e serviços"
+  depends=(networkmanager wpa_supplicant wireless-regdb usb_modeswitch bluez zram-generator sudo polkit
+    pipewire pipewire-pulse pipewire-alsa wireplumber mesa vulkan-icd-loader vulkan-radeon vulkan-intel vulkan-nouveau
+    xorg-server xorg-xinit xorg-xrandr xorg-xset xorg-xprop xf86-input-libinput lightdm lightdm-gtk-greeter
+    btrfs-progs nano less man-db bash-completion pciutils usbutils which unzip zip)
+  install=lite-base.install
+  local d="$pkgdir/usr/lib" b="$_p/base"
+  install -Dm644 "$b/sysctl/90-lite.conf" "$d/sysctl.d/90-lite.conf"
+  install -Dm644 "$b/modprobe/lite.modules" "$d/modules-load.d/lite.conf"
+  install -Dm644 "$b/systemd/zram-generator.conf" "$d/systemd/zram-generator.conf"
+  install -Dm644 "$b/nm/90-lite.conf" "$d/NetworkManager/conf.d/90-lite.conf"
+  install -Dm644 "$b/udev/60-lite-discos.rules" "$d/udev/rules.d/60-lite-discos.rules"
+  for x in system user journald; do install -Dm644 "$b/systemd/$x.conf.d/90-lite.conf" "$d/systemd/$x.conf.d/90-lite.conf"; done
+  install -Dm644 "$b/os-release" "$pkgdir/usr/share/litedimension/os-release"
+  install -Dm644 "$b/hooks/90-lite-os-release.hook" "$pkgdir/usr/share/libalpm/hooks/90-lite-os-release.hook"
+}
+
+package_lite-desktop() {
+  pkgdesc="Mesa da Lite Dimension em cima do XFCE"
+  depends=(lite-base xfce4-session xfwm4 xfce4-settings xfdesktop xfce4-panel xfce4-terminal xfce4-notifyd
+    xfce4-pulseaudio-plugin xfce4-whiskermenu-plugin xfce4-power-manager xfce4-screenshooter pavucontrol
+    thunar thunar-volman thunar-archive-plugin tumbler gvfs gvfs-mtp xarchiver network-manager-applet polkit-gnome
+    xdg-user-dirs xdg-desktop-portal-gtk adwaita-icon-theme gnome-themes-extra noto-fonts noto-fonts-emoji librsvg picom mesa-utils)
+  local s="$pkgdir/usr/share" t="$_p/desktop"
+  install -Dm755 -t "$pkgdir/usr/bin" "$t"/bin/*
+  install -Dm644 -t "$s/xsessions" "$t"/sessoes/*.desktop
+  install -Dm644 -t "$pkgdir/etc/xdg/lite/xfce4/xfconf/xfce-perchannel-xml" "$t"/xdg/xfce4/xfconf/xfce-perchannel-xml/*.xml
+  install -Dm644 -t "$pkgdir/etc/xdg/autostart" "$t"/autostart/*.desktop
+  # estes têm o mesmo nome dos originais e vêm antes deles na fila: é assim que se troca sem brigar com o pacote dos outros
+  install -Dm644 -t "$pkgdir/etc/xdg/lite/autostart" "$t"/semauto/*.desktop
+  install -Dm644 -t "$s/litedimension/picom" "$t"/picom/*.conf
+  install -Dm644 -t "$s/X11/xorg.conf.d" "$t"/xorg/*.conf
+  install -Dm644 "$t/lightdm/lightdm-gtk-greeter.conf" "$pkgdir/usr/share/litedimension/lightdm-gtk-greeter.conf"
+  install -Dm644 -t "$s/backgrounds/litedimension" "$_r"/arte/wallpapers/*.{png,jpg}
+  install -Dm644 -t "$s/fonts/litedimension" "$_r"/arte/fontes/*.ttf
+  install -Dm644 -t "$s/licenses/lite-desktop" "$_r"/arte/fontes/*LICENSE.txt
+}

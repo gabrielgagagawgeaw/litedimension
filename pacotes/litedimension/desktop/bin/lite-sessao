@@ -1,0 +1,13 @@
+#!/bin/sh
+# Abre uma das mesas da Lite Dimension: "classic" (XFCE normal) ou "hypr" (o visual da Lite Dimension).
+# Cada uma guarda as configurações dela numa pasta separada, pra mexer numa não bagunçar a outra.
+modo=${1:-hypr}
+cfg=${XDG_CONFIG_HOME:-$HOME/.config}
+mkdir -p "$cfg/xfce4-$modo"
+if [ -d "$cfg/xfce4" ] && [ ! -L "$cfg/xfce4" ]; then mv "$cfg/xfce4" "$cfg/xfce4-antigo-$(date +%s)"; fi
+ln -sfn "xfce4-$modo" "$cfg/xfce4"
+export LITE_MESA=$modo
+export XDG_CONFIG_DIRS=/etc/xdg/lite-$modo:/etc/xdg/lite:${XDG_CONFIG_DIRS:-/etc/xdg}
+export XDG_CURRENT_DESKTOP=XFCE
+export QT_QPA_PLATFORMTHEME=gtk3
+exec startxfce4

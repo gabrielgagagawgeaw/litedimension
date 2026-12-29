@@ -1,0 +1,13 @@
+#!/bin/sh
+# lite-papel ARQUIVO: troca o wallpaper em todos os monitores e áreas (mesa Classic)
+# lite-papel --se-faltar ARQUIVO: só coloca onde ainda não tem nenhum
+falta=0; [ "$1" = --se-faltar ] && { falta=1; shift; }
+arq=$(realpath "$1") || exit 1; [ -f "$arq" ] || exit 1
+n=$(xfconf-query -c xfwm4 -p /general/workspace_count 2>/dev/null || echo 4)
+for m in $(xrandr --listactivemonitors | awk 'NR>1{print $NF}'); do
+  i=0; while [ "$i" -lt "$n" ]; do
+    p=/backdrop/screen0/monitor$m/workspace$i/last-image
+    if [ $falta = 0 ] || ! xfconf-query -c xfce4-desktop -p "$p" >/dev/null 2>&1; then
+      xfconf-query -c xfce4-desktop -p "$p" -n -t string -s "$arq"
+      xfconf-query -c xfce4-desktop -p "${p%last-image}image-style" -n -t int -s 5
+    fi; i=$((i+1)); done; done

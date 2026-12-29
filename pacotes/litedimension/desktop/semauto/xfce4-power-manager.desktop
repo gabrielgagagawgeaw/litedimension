@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Energia
+Comment=Só sobe em notebook: num PC de mesa seriam 30 MB à toa
+Exec=/bin/sh -c 'ls /sys/class/power_supply 2>/dev/null | grep -q BAT && exec xfce4-power-manager'
+OnlyShowIn=XFCE;

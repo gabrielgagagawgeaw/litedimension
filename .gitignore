@@ -1,0 +1,4 @@
+dev/
+*.iso
+*.pkg.tar.zst
+/apps/target/

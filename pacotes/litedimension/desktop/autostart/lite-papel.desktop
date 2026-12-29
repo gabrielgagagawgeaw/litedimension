@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Wallpaper da Lite Dimension
+Exec=/bin/sh -c 'test "$LITE_MESA" = classic && sleep 2 && lite-papel --se-faltar /usr/share/backgrounds/litedimension/dunas.png'
+NoDisplay=true
+OnlyShowIn=XFCE;

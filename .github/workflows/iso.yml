@@ -1,0 +1,39 @@
+name: Montar a ISO
+# Roda sozinho quando o arquivo VERSAO muda. Monta, liga numa VM, confere e só então cria a versão.
+on:
+  push:
+    paths: [VERSAO]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: iso-${{ github.ref }}
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    container:
+      image: archlinux:latest
+      options: --privileged -v /dev:/dev
+    steps:
+      - name: Ferramentas
+        run: |
+          pacman -Syu --noconfirm --needed git github-cli archiso base-devel rust gtk3 librsvg grub qemu-system-x86 qemu-hw-display-virtio-gpu edk2-ovmf python >/dev/null
+          chmod 666 /dev/kvm 2>/dev/null || true
+      - uses: actions/checkout@v4
+      - name: Montar
+        run: |
+          sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' /etc/pacman.conf && pacman -Sy
+          bash ferramentas/montar.sh "$(cat VERSAO)"
+      - name: Ligar na VM e tirar foto
+        run: |
+          I=/var/tmp/lite/saida/litedimension-$(cat VERSAO)-x86_64.iso
+          ESPERA=40 python3 ferramentas/vm.py "$I" /var/tmp/fotos-uefi uefi
+          ESPERA=40 python3 ferramentas/vm.py "$I" /var/tmp/fotos-bios bios
+          for i in uefi bios; do cp /var/tmp/fotos-$i/mesa.png /var/tmp/lite/saida/foto-$i.png; done
+      - name: Criar a versão
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat VERSAO); cd /var/tmp/lite/saida
+          gh release create "v$V" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Lite Dimension $V (teste)" \
+            --notes-file "$GITHUB_WORKSPACE/docs/versoes/$V.md" litedimension-$V-x86_64.iso litedimension-$V-x86_64.iso.sha256 foto-uefi.png foto-bios.png
