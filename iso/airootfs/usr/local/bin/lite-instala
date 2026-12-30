@@ -53,7 +53,7 @@ def quem(p):
     fs = p['fstype'] or ''
     if fs not in ('ext4', 'btrfs', 'xfs', 'ntfs'): return ''
     ja = [m for m in p['mountpoints'] or [] if m]; t = ja[0] if ja else tempfile.mkdtemp(prefix='lite-olha-')
-    op = {'ext4': 'ro,noload', 'btrfs': 'ro,nologreplay', 'xfs': 'ro,norecovery', 'ntfs': 'ro'}[fs]
+    op = {'ext4': 'ro,noload', 'btrfs': 'ro,rescue=nologreplay', 'xfs': 'ro,norecovery', 'ntfs': 'ro'}[fs]
     if not ja and sp.run(['mount', '-t', 'ntfs3' if fs == 'ntfs' else fs, '-o', op, p['path'], t], stderr=sp.DEVNULL).returncode: os.rmdir(t); return ''
     try:
         if fs == 'ntfs':

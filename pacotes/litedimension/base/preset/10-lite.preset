@@ -11,6 +11,7 @@ disable NetworkManager-wait-online.service
 disable systemd-boot-update.service
 disable remote-integritysetup.target
 disable remote-veritysetup.target
+enable lite-firewall.service
 enable NetworkManager.service
 enable systemd-resolved.service
 enable systemd-timesyncd.service

@@ -1,0 +1,19 @@
+[Unit]
+Description=Firewall da Lite Dimension
+DefaultDependencies=no
+Before=network-pre.target shutdown.target
+Wants=network-pre.target
+Conflicts=shutdown.target
+After=systemd-modules-load.service local-fs.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/litedimension/lite-firewall carrega
+ExecReload=/usr/lib/litedimension/lite-firewall carrega
+ExecStop=/usr/lib/litedimension/lite-firewall solta
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=sysinit.target

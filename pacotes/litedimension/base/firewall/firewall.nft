@@ -1,0 +1,39 @@
+#!/usr/bin/nft -f
+# Firewall da Lite Dimension: o que sai do PC passa; o que chega de fora sem ser chamado, não.
+# Nada fica ligado: o kernel lê estas regras uma vez, ao ligar. Pra mexer: lite firewall
+table inet lite
+delete table inet lite
+table inet lite {
+  # portas que a pessoa abriu com "lite firewall abre" (o lite-firewall enche estas listas)
+  set tcp_abertas { type inet_service; flags interval; }
+  set udp_abertas { type inet_service; flags interval; }
+
+  # só vale pra quem está na mesma rede de casa
+  chain de_casa {
+    udp dport 5353 accept comment "achar impressora, TV e outros PCs"
+    tcp dport 53317 accept comment "LocalSend"
+    udp dport 53317 accept comment "LocalSend"
+    tcp dport { 27036, 27037, 27040 } accept comment "Steam na rede de casa"
+    udp dport 27031-27036 accept comment "Steam na rede de casa"
+    tcp dport 1714-1764 accept comment "KDE Connect"
+    udp dport 1714-1764 accept comment "KDE Connect"
+  }
+  chain entra {
+    type filter hook input priority filter; policy drop;
+    iif lo accept
+    ct state established,related accept
+    ct state invalid drop
+    udp sport 67 udp dport 68 accept comment "pegar o endereço da rede"
+    udp sport 547 udp dport 546 accept comment "pegar o endereço da rede (IPv6)"
+    meta l4proto ipv6-icmp accept
+    ip protocol igmp accept
+    ip protocol icmp icmp type { echo-request, destination-unreachable, time-exceeded, parameter-problem } limit rate 20/second accept
+    # máquinas virtuais e containers deste PC precisam pedir endereço e nome de site
+    iifname { "virbr*", "vboxnet*", "docker*", "podman*", "waydroid*", "lxcbr*" } udp dport { 53, 67 } accept
+    iifname { "virbr*", "vboxnet*", "docker*", "podman*", "waydroid*", "lxcbr*" } tcp dport 53 accept
+    ip saddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 } jump de_casa
+    ip6 saddr { fe80::/10, fc00::/7 } jump de_casa
+    tcp dport @tcp_abertas accept
+    udp dport @udp_abertas accept
+  }
+}

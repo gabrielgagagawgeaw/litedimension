@@ -1,6 +1,10 @@
 liga() { for s in "$@"; do systemctl enable "$s" >/dev/null 2>&1 || echo "aviso: não liguei $s"; done; }
 post_install() {
-  liga NetworkManager.service systemd-resolved.service systemd-timesyncd.service bluetooth.service fstrim.timer lightdm.service systemd-oomd.service
+  liga lite-firewall.service NetworkManager.service systemd-resolved.service systemd-timesyncd.service bluetooth.service fstrim.timer lightdm.service systemd-oomd.service
   # espera de rede só atrasa o boot num PC de mesa; o resto da lista fica no 10-lite.preset
   systemctl disable NetworkManager-wait-online.service >/dev/null 2>&1 || true
+}
+# quem vem de uma versão sem firewall ganha ele ligado; quem já tinha e desligou, continua desligado
+post_upgrade() {
+  if [ "$(vercmp "${2:-0}" 0.5.0)" -lt 0 ]; then liga lite-firewall.service; [ -d /run/systemd/system ] && { systemctl daemon-reload; systemctl start --no-block lite-firewall.service; }; fi; return 0
 }

@@ -2,6 +2,19 @@
 
 Mais novo em cima. Formato: o que foi feito, o que quebrou, como foi arrumado, o que falta.
 
+## 30 de dezembro de 2026
+**ISO 0.5: ícones oficiais, joguinhos e firewall**
+- Ícones (`icones.rs`): vêm do Flathub na hora e ficam guardados em `~/.cache/litedimension/icones`. A lista `icones.txt` diz qual pacote do Arch usa qual ícone; foi feita cruzando os dados do Arch com os do Flathub, então não chuta pelo nome. Nenhuma arte de fora entra no repositório nem na ISO.
+- App do AUR fica com a letra de propósito: ícone oficial num pacote que ninguém conferiu passa confiança errada.
+- Joguinhos (`joguinhos.rs`): os três da demo, reescritos em Rust. Só gastam processador durante a partida.
+- Firewall: regras em `firewall.nft`, carregadas uma vez ao ligar, sem nada rodando depois. Quem atualiza da 0.4 ganha ele ligado.
+- **Achado importante:** o instalador não reconhecia outro sistema em Btrfs (tipo o Nobara), porque o kernel novo tirou a opção `nologreplay`. Ele não ia apagar nada sozinho, mas a partição aparecia sem nome, e isso é perigoso na hora de escolher. Agora usa `rescue=nologreplay`, e na VM reconheceu certinho um Windows (NTFS), um Nobara (Btrfs) e a própria Lite Dimension.
+- Arrumado: Super+M e Alt+F4 (o xfwm4 só aceita um atalho por ação, então o segundo passa pelo `lite janela`), widgets que subiam, fundo do Notas.
+- Testado em VM com UEFI: instalar no espaço livre ao lado de um "Nobara" de mentira em Btrfs. O arquivo de teste dele ficou idêntico e o boot dele não foi tocado. O driver da NVIDIA (`nvidia-open-lts`) instalou e o sistema ligou, mas sem placa de verdade não dá pra saber se o vídeo funciona.
+- Testado o firewall com uma rede separada dentro da VM: porta comum barrada, LocalSend liberado só na rede de casa, abrir e fechar porta.
+- Decidi sozinho, dá pra mudar: as portas liberadas em casa (LocalSend, Steam, KDE Connect e busca de impressora) e o joguinho abrir sozinho na loja.
+- Não testado: PC de verdade, NVIDIA, Wi-Fi, Bluetooth, dois monitores, pendrive, AUR. Internet pelo celular no USB: o driver reconhece, mas a rede USB do simulador não passou dados, então falta ver com um celular.
+
 ## 29 de dezembro de 2026
 **ISO 0.4, Litestore, atualizações com volta e widgets**
 - A Litestore e as Atualizações são janelas do mesmo programa (`loja.rs`, `atualiza.rs`). Quem mexe nos pacotes é o `lite-pacotes`, que só roda com a senha da pessoa e recusa tirar peça do sistema.

@@ -5,7 +5,7 @@ use x11rb::{connection::Connection, protocol::{xproto::*, Event}, rust_connectio
 
 x11rb::atom_manager! { pub Atomos: AtomosCookie {
     _NET_CLIENT_LIST, _NET_ACTIVE_WINDOW, _NET_CURRENT_DESKTOP, _NET_NUMBER_OF_DESKTOPS, _NET_WM_DESKTOP, _NET_WM_STATE, _NET_WM_STATE_HIDDEN, _NET_WM_STATE_SKIP_TASKBAR,
-    _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_MAXIMIZED_VERT, _NET_WM_NAME, UTF8_STRING, _NET_WM_WINDOW_TYPE, _NET_WM_WINDOW_TYPE_DOCK, _NET_WM_WINDOW_TYPE_DESKTOP, _NET_CLOSE_WINDOW,
+    _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_MAXIMIZED_VERT, _NET_WM_STATE_MAXIMIZED_HORZ, _NET_WM_NAME, UTF8_STRING, _NET_WM_WINDOW_TYPE, _NET_WM_WINDOW_TYPE_DOCK, _NET_WM_WINDOW_TYPE_DESKTOP, _NET_CLOSE_WINDOW,
     _NET_WM_STRUT_PARTIAL, _NET_WM_STRUT, WM_CHANGE_STATE, _NET_WM_ICON,
 } }
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -52,6 +52,8 @@ pub fn vai_area(i: u32) { pede(|c, r, a| recado(c, r, r, a._NET_CURRENT_DESKTOP,
 pub fn ativa(w: u32) { pede(|c, r, a| recado(c, r, w, a._NET_ACTIVE_WINDOW, [2, 0, 0, 0, 0])) }
 pub fn minimiza(w: u32) { pede(|c, r, a| recado(c, r, w, a.WM_CHANGE_STATE, [3, 0, 0, 0, 0])) }
 pub fn fecha(w: u32) { pede(|c, r, a| recado(c, r, w, a._NET_CLOSE_WINDOW, [0, 2, 0, 0, 0])) }
+/// mexe na janela que está na frente: o gerenciador de janelas só aceita um atalho pra cada coisa, então o segundo passa por aqui
+pub fn da_frente(o: &str) { pede(|c, r, a| { let Some(w) = um(c, r, a._NET_ACTIVE_WINDOW, AtomEnum::WINDOW).filter(|w| *w != 0) else { return }; if varios(c, w, a._NET_WM_WINDOW_TYPE, AtomEnum::ATOM).contains(&a._NET_WM_WINDOW_TYPE_DESKTOP) { return } match o { "fecha" => recado(c, r, w, a._NET_CLOSE_WINDOW, [0, 2, 0, 0, 0]), _ => recado(c, r, w, a._NET_WM_STATE, [2, a._NET_WM_STATE_MAXIMIZED_VERT, a._NET_WM_STATE_MAXIMIZED_HORZ, 2, 0]) } }) }
 /// reserva o espaço da barra pra janela maximizada não passar por baixo
 pub fn reserva(w: u32, cima: bool, alt: u32, x0: u32, x1: u32) {
     pede(|c, _, a| { let v = if cima { [0, 0, alt, 0, 0, 0, 0, 0, x0, x1, 0, 0] } else { [0, 0, 0, alt, 0, 0, 0, 0, 0, 0, x0, x1] };

@@ -66,7 +66,7 @@ fn css_gtk(v: &Visual) -> String {
 * {{ outline-color:{acc}; -gtk-icon-shadow:none; text-shadow:none; }}
 window, .background, dialog, messagedialog, .dialog-vbox, notebook > stack:not(:only-child), assistant {{ background-color:{win}; color:{ink}; }}
 .view, iconview, textview text, treeview.view, list, placessidebar, .sidebar, .sidebar list, stacksidebar, columnview, notebook > stack {{ background-color:{win}; color:{ink}; }}
-entry, spinbutton, textview, textview text, .view:not(.sidebar) {{ background-color:{bg}; color:{ink}; caret-color:{acc}; }}
+entry, spinbutton, textview, textview text, textview.view text, .view:not(.sidebar) {{ background-color:{bg}; color:{ink}; caret-color:{acc}; }}
 entry, spinbutton:not(.vertical) {{ border:1px solid {dim}; border-radius:{r}px; box-shadow:none; min-height:32px; }} entry:focus, spinbutton:focus {{ border-color:{acc}; box-shadow:inset 0 0 0 1px {acc}; }}
 spinbutton button, entry button {{ border:none; background:none; box-shadow:none; }}
 label, .dim-label {{ color:inherit; }} .dim-label {{ color:{dim}; opacity:1; }}
@@ -78,7 +78,7 @@ headerbar, .titlebar {{ background:{win}; color:{ink}; border-bottom:1px solid {
 toolbar, .toolbar, .primary-toolbar toolbar, menubar, statusbar, actionbar > revealer > box, searchbar > revealer > box {{ background:{win}; color:{ink}; border-color:{line}; box-shadow:none; }}
 menu, .menu, .context-menu, popover, popover.background {{ background:{win}; color:{ink}; border:1px solid {dim}; border-radius:0; box-shadow:none; padding:4px; }} popover {{ border-radius:{r}px; }}
 menuitem, modelbutton {{ min-height:24px; padding:4px 8px; border-radius:{r}px; color:{ink}; }} menuitem:hover, modelbutton:hover, menubar > menuitem:hover {{ background:{off}; color:{ink}; box-shadow:none; }} menuitem:hover label {{ color:{ink}; }} menuitem accelerator {{ color:{dim}; }}
-*:selected, *:selected:focus, .view:selected, iconview:selected, row:selected, treeview.view:selected, textview text selection, entry selection, label selection, calendar:selected, flowboxchild:selected {{ background-color:{acc}; color:{acct}; }} row:selected label, row:selected image {{ color:{acct}; }}
+*:selected, *:selected:focus, .view:selected, iconview:selected, row:selected, treeview.view:selected, textview text selection, textview.view text selection, entry selection, label selection, calendar:selected, flowboxchild:selected {{ background-color:{acc}; color:{acct}; }} row:selected label, row:selected image {{ color:{acct}; }}
 row:hover, treeview.view:hover {{ background-color:{hov}; }} row:selected:hover {{ background-color:{acc}; }}
 treeview.view header button {{ background:{win}; border:none; border-bottom:1px solid {line}; border-radius:0; color:{dim}; }} treeview.view.trough {{ background:{off}; }} treeview.view.progressbar {{ background:{acc}; color:{acct}; }}
 notebook > header {{ background:{win}; border-color:{line}; box-shadow:none; }} notebook > header tab {{ background:none; border:none; box-shadow:none; color:{dim}; min-height:26px; border-radius:{r}px; margin:4px 2px; }} notebook > header tab:checked, notebook > header tab:checked label {{ background:{acc}; color:{acct}; }} notebook, notebook > stack {{ border-color:{line}; }}

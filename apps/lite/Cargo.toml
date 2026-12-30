@@ -1,6 +1,6 @@
 [package]
 name = "lite"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2021"
 description = "A mesa da Lite Dimension: barra, menu, painel, widgets e aparência"
 publish = false

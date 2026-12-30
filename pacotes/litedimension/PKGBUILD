@@ -1,7 +1,7 @@
 # Pacotes da Lite Dimension. Montar com: ferramentas/montar.sh
 pkgbase=litedimension
 pkgname=(lite-base lite-desktop)
-pkgver=0.4.0
+pkgver=0.5.0
 pkgrel=1
 arch=(x86_64)
 url="https://github.com/gabrielgagagawgeaw/litedimension"
@@ -23,7 +23,7 @@ package_lite-base() {
   depends=(networkmanager wpa_supplicant wireless-regdb usb_modeswitch bluez zram-generator sudo polkit
     pipewire pipewire-pulse pipewire-alsa wireplumber mesa vulkan-icd-loader vulkan-radeon vulkan-intel vulkan-nouveau
     xorg-server xorg-xinit xorg-xrandr xorg-xset xorg-xprop xf86-input-libinput lightdm lightdm-gtk-greeter
-    btrfs-progs nano less man-db bash-completion pciutils usbutils which unzip zip)
+    btrfs-progs nftables nano less man-db bash-completion pciutils usbutils which unzip zip)
   install=lite-base.install
   local d="$pkgdir/usr/lib" b="$_p/base"
   install -Dm644 "$b/sysctl/90-lite.conf" "$d/sysctl.d/90-lite.conf"
@@ -33,6 +33,9 @@ package_lite-base() {
   install -Dm644 "$b/udev/60-lite-discos.rules" "$d/udev/rules.d/60-lite-discos.rules"
   for x in system user journald; do install -Dm644 "$b/systemd/$x.conf.d/90-lite.conf" "$d/systemd/$x.conf.d/90-lite.conf"; done
   install -Dm644 "$b/preset/10-lite.preset" "$d/systemd/system-preset/10-lite.preset"
+  install -Dm644 "$b/firewall/firewall.nft" "$pkgdir/usr/share/litedimension/firewall.nft"
+  install -Dm755 "$b/firewall/lite-firewall" "$d/litedimension/lite-firewall"
+  install -Dm644 "$b/firewall/lite-firewall.service" "$d/systemd/system/lite-firewall.service"
   install -Dm644 "$b/os-release" "$pkgdir/usr/share/litedimension/os-release"
   install -Dm644 "$b/hooks/90-lite-os-release.hook" "$pkgdir/usr/share/libalpm/hooks/90-lite-os-release.hook"
 }

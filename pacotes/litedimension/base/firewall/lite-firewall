@@ -1,0 +1,20 @@
+#!/bin/bash
+# lite-firewall: mexe no firewall como administrador. A pessoa usa pelo "lite firewall", que pede a senha.
+#   liga   desliga   abre PORTA[/tcp|/udp]   fecha PORTA[/tcp|/udp]
+set -uo pipefail; export LANG=C.UTF-8 PATH=/usr/bin; umask 022
+P=/etc/litedimension/portas; S=lite-firewall.service
+carrega() { local l
+    nft -f /usr/share/litedimension/firewall.nft || exit 1; [ -f $P ] || return 0
+    while read -r l; do [[ $l =~ ^([0-9]+)(-[0-9]+)?/(tcp|udp)$ ]] && nft add element inet lite "${BASH_REMATCH[3]}_abertas" "{ ${l%/*} }"; done < $P; return 0; }
+porta() { # aceita 25565, 25565/udp ou 6000-6010/tcp; sem dizer qual, vale pros dois
+    local n=${1%/*} t=${1#*/}; [ "$t" = "$1" ] && t='tcp udp'; [[ $n =~ ^[0-9]{1,5}(-[0-9]{1,5})?$ && $t =~ ^(tcp|udp|tcp\ udp)$ ]] || { echo "! porta inválida. Exemplo: 25565 ou 25565/udp" >&2; exit 2; }
+    local a=$((10#${n%-*})) b=$((10#${n#*-})); ((a >= 1 && b <= 65535 && a <= b)) || { echo "! a porta vai de 1 a 65535" >&2; exit 2; }; [ $a = $b ] && n=$a || n=$a-$b; for t in $t; do echo "$n/$t"; done; }
+case ${1:-} in
+  carrega) carrega ;;
+  solta) nft delete table inet lite 2>/dev/null; exit 0 ;;
+  liga) systemctl enable --now $S 2>/dev/null && echo "Firewall ligado." ;;
+  desliga) systemctl disable --now $S 2>/dev/null && echo "Firewall desligado. Qualquer um na rede consegue tentar entrar no teu PC." ;;
+  abre) l=$(porta "${2:-}") || exit 2; mkdir -p "${P%/*}"; touch $P; for x in $l; do grep -qxF "$x" $P || echo "$x" >> $P; done; systemctl -q is-active $S && carrega; echo "Aberta: ${l//$'\n'/ e }" ;;
+  fecha) l=$(porta "${2:-}") || exit 2; [ -f $P ] || exit 0; for x in $l; do sed -i "\\#^$x\$#d" $P; done; systemctl -q is-active $S && carrega; echo "Fechada: ${l//$'\n'/ e }" ;;
+  *) sed -n '2,3s/^# //p' "$0"; exit 2 ;;
+esac
