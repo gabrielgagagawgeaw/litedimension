@@ -12,6 +12,7 @@ Mais novo em cima. Formato: o que foi feito, o que quebrou, como foi arrumado, o
 - Arrumado: Super+M e Alt+F4 (o xfwm4 só aceita um atalho por ação, então o segundo passa pelo `lite janela`), widgets que subiam, fundo do Notas.
 - Testado em VM com UEFI: instalar no espaço livre ao lado de um "Nobara" de mentira em Btrfs. O arquivo de teste dele ficou idêntico e o boot dele não foi tocado. O driver da NVIDIA (`nvidia-open-lts`) instalou e o sistema ligou, mas sem placa de verdade não dá pra saber se o vídeo funciona.
 - Testado o firewall com uma rede separada dentro da VM: porta comum barrada, LocalSend liberado só na rede de casa, abrir e fechar porta.
+- Testado depois de sair: um sistema instalado com a 0.4 atualizou pra 0.5 pela lista do GitHub e ganhou o firewall ligado.
 - Decidi sozinho, dá pra mudar: as portas liberadas em casa (LocalSend, Steam, KDE Connect e busca de impressora) e o joguinho abrir sozinho na loja.
 - Não testado: PC de verdade, NVIDIA, Wi-Fi, Bluetooth, dois monitores, pendrive, AUR. Internet pelo celular no USB: o driver reconhece, mas a rede USB do simulador não passou dados, então falta ver com um celular.
 
